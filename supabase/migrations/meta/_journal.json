@@ -162,6 +162,27 @@
       "when": 1795873642409,
       "tag": "20261128134722_billing_security",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1795874709916,
+      "tag": "20261128140509_drop_calibration",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795874931614,
+      "tag": "20261128140851_sprint_receipts",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795874932961,
+      "tag": "20261128140852_sprint_receipts_security",
+      "breakpoints": true
     }
   ]
 }

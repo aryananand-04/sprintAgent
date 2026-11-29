@@ -7,7 +7,7 @@ import type {
   Task, TeamMember, Sprint, FeedEvent, EscalationItem,
   TaskStatus, UrgencyLevel,
   AutonomyConfig, SprintArchive, BurndownSnapshot,
-  CalibrationData, AgentActionSnapshot, AutonomyLicenseView, AgentSuggestion,
+  AgentActionSnapshot, AutonomyLicenseView, AgentSuggestion,
 } from '../types'
 import { deriveBurndown } from '../logic/burndown'
 import { DEFAULT_AUTONOMY_CONFIG } from '../logic/constants'
@@ -33,7 +33,6 @@ export interface WorkspaceSnapshot {
   escalations: EscalationItem[]
   autonomyConfig: AutonomyConfig
   sprintHistory: SprintArchive[]
-  calibration: CalibrationData
   licenses: AutonomyLicenseView[]
   suggestions: AgentSuggestion[]
   plan: Plan
@@ -67,7 +66,6 @@ interface SprintStore {
   autonomyConfig: AutonomyConfig
   sprintHistory: SprintArchive[]
   burndownSnapshots: BurndownSnapshot[]
-  calibration: CalibrationData
   /** Earned Autonomy: licences per task type/action, and open agent predictions (suggestions, undoable actions). */
   licenses: AutonomyLicenseView[]
   suggestions: AgentSuggestion[]
@@ -152,7 +150,6 @@ export const useSprintStore = create<SprintStore>()(
   autonomyConfig: DEFAULT_AUTONOMY_CONFIG,
   sprintHistory: [],
   burndownSnapshots: [],
-  calibration: { act: { correct: 0, total: 0 }, ask: { correct: 0, total: 0 }, escalate: { correct: 0, total: 0 } },
   licenses: [],
   suggestions: [],
   plan: 'free',
@@ -179,7 +176,6 @@ export const useSprintStore = create<SprintStore>()(
     escalations: snap.escalations,
     autonomyConfig: snap.autonomyConfig,
     sprintHistory: snap.sprintHistory,
-    calibration: snap.calibration,
     licenses: snap.licenses,
     suggestions: snap.suggestions,
     plan: snap.plan,
@@ -262,15 +258,6 @@ export const useSprintStore = create<SprintStore>()(
       scoreGoalAlignment(freshTask, get().sprint.goal).then(score => {
         get().setGoalAlignment(taskId, score)
       }).catch(() => {})
-    }
-
-    // Track total triage decisions for calibration (correct completions tracked at done-time)
-    if (effectiveDecision === 'ACT') {
-      set(s => ({ calibration: { ...s.calibration, act: { ...s.calibration.act, total: s.calibration.act.total + 1 } } }))
-    } else if (effectiveDecision === 'ASK') {
-      set(s => ({ calibration: { ...s.calibration, ask: { ...s.calibration.ask, total: s.calibration.ask.total + 1 } } }))
-    } else if (effectiveDecision === 'ESCALATE') {
-      set(s => ({ calibration: { ...s.calibration, escalate: { ...s.calibration.escalate, total: s.calibration.escalate.total + 1 } } }))
     }
 
     if (effectiveDecision === 'ESCALATE') {
@@ -388,24 +375,6 @@ export const useSprintStore = create<SprintStore>()(
     if (status === 'done') {
       set(s => ({ sprint: { ...s.sprint, completedPoints: s.sprint.completedPoints + (task.storyPoints ?? 2) } }))
       addFeedEvent({ type: 'status', message: `"${task.title}" complete. +${task.storyPoints ?? 2} pts.`, taskId, decision: 'ACT' })
-      if (task.decision === 'ACT') {
-        set(s => ({ calibration: { ...s.calibration, act: { ...s.calibration.act, correct: s.calibration.act.correct + 1 } } }))
-
-        // Self-tuning: adjust actMinClarity based on ACT accuracy
-        const { calibration, autonomyConfig, addFeedEvent: afe } = get()
-        const { act } = calibration
-        if (act.total >= 5) {
-          const accuracy = act.correct / act.total
-          const current = autonomyConfig.actMinClarity
-          if (accuracy < 0.6 && current < 5) {
-            get().setAutonomyConfig({ actMinClarity: current + 1 })
-            afe({ type: 'status', message: `Agent self-tuned: ACT accuracy ${Math.round(accuracy * 100)}% over ${act.total} decisions — raising clarity threshold to ${current + 1}/5 to reduce false positives.`, decision: 'ASK' })
-          } else if (accuracy >= 0.9 && act.total >= 10 && current > 2) {
-            get().setAutonomyConfig({ actMinClarity: current - 1 })
-            afe({ type: 'status', message: `Agent self-tuned: ACT accuracy ${Math.round(accuracy * 100)}% over ${act.total} decisions — lowering clarity threshold to ${current - 1}/5 for more autonomy.`, decision: 'ACT' })
-          }
-        }
-      }
       get().recordBurndownSnapshot()
     }
 

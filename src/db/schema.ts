@@ -232,17 +232,6 @@ export const autonomyPolicies = pgTable('autonomy_policies', {
   check('autonomy_clarity_order', sql`${t.askMaxClarity} < ${t.actMinClarity} and ${t.actMinClarity} between 1 and 5`),
 ])
 
-export const calibration = pgTable('calibration', {
-  workspaceId: workspaceId(),
-  decision: agentDecision('decision').notNull(),
-  correct: integer('correct').notNull().default(0),
-  total: integer('total').notNull().default(0),
-  updatedAt: updatedAt(),
-}, (t) => [
-  primaryKey({ columns: [t.workspaceId, t.decision] }),
-  check('calibration_counts', sql`${t.correct} between 0 and ${t.total}`),
-])
-
 // ── Integrations & outbox (P4) ─────────────────────────────────────────────
 export const integrationKind = pgEnum('integration_kind', ['slack_webhook', 'outbound_webhook'])
 export const outboxStatus = pgEnum('outbox_status', ['pending', 'sent', 'dead'])
@@ -434,4 +423,24 @@ export const contributorActivity = pgTable('contributor_activity', {
   memberId: uuid('member_id').notNull().references(() => teamMembers.id, { onDelete: 'cascade' }),
 }, (t) => [
   primaryKey({ columns: [t.workspaceId, t.month, t.memberId] }),
+])
+
+/* ── Sprint receipts (shared links) ───────────────────────────────────── */
+/**
+ * A receipt frozen at the moment a PM shared it, behind an unguessable token. Public pages read only
+ * this row (never live data), and only while it isn't revoked.
+ */
+export const sprintReceipts = pgTable('sprint_receipts', {
+  id: id(),
+  workspaceId: workspaceId(),
+  sprintId: uuid('sprint_id').notNull().references(() => sprints.id, { onDelete: 'cascade' }),
+  token: text('token').notNull(),
+  receipt: jsonb('receipt').notNull(),
+  createdBy: uuid('created_by').references(() => authUsers.id, { onDelete: 'set null' }),
+  createdAt: createdAt(),
+  revokedAt: timestamp('revoked_at', { withTimezone: true }),
+}, (t) => [
+  uniqueIndex('sprint_receipts_token_key').on(t.token),
+  uniqueIndex('sprint_receipts_live_key').on(t.sprintId).where(sql`${t.revokedAt} is null`),
+  check('sprint_receipts_token_format', sql`${t.token} ~ '^[A-Za-z0-9_-]{22,}$'`),
 ])

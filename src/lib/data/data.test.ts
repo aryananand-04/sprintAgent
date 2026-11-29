@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest'
 import { diffById, fieldsChanged } from './diff'
 import fc from 'fast-check'
 import { arbTask } from '../../test/arbitraries'
-import { taskFromRow, taskToUpdate, taskToInsert, escalationFromRow, calibrationFromRows, daysRemaining } from './mappers'
+import { taskFromRow, taskToUpdate, taskToInsert, escalationFromRow, daysRemaining } from './mappers'
 import { makeTask } from '../../test/factories'
 import type { Tables } from '@/db/database.types'
 
@@ -48,11 +48,6 @@ describe('other mappers', () => {
       urgency: 'high', category: 'blocker', resolved_by: null, resolution: null, created_at: 'now' } as const
     expect(escalationFromRow({ ...base, resolved_at: null }).resolved).toBe(false)
     expect(escalationFromRow({ ...base, resolved_at: 'then' }).resolved).toBe(true)
-  })
-  it('fills missing calibration rows with zeros', () => {
-    expect(calibrationFromRows([{ workspace_id: 'w', decision: 'ACT', correct: 2, total: 3, updated_at: '' }])).toEqual({
-      act: { correct: 2, total: 3 }, ask: { correct: 0, total: 0 }, escalate: { correct: 0, total: 0 },
-    })
   })
   it('computes days remaining, never negative', () => {
     expect(daysRemaining('2026-11-10', Date.parse('2026-11-08T00:00:00Z'))).toBe(2)

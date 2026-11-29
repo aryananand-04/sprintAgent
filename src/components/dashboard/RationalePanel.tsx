@@ -23,7 +23,7 @@ const WRITEUP_PARAGRAPHS: { heading?: string; jsx: React.ReactNode }[] = [
     jsx: <>{H('ESCALATE')} fires on hard authority boundaries: clarity of {E('1/5')}, risk {E('≥ 5')} combined with effort {E('≥ 4')}, unresolvable external dependencies, or scope-breaking requests. The agent posts a specific reason, a recommended action, and stops. It doesn&apos;t attempt a partial solution. Human judgment required means exactly that.</>,
   },
   {
-    jsx: <>Thresholds aren&apos;t fixed. The agent tracks its own ACT accuracy — correct completions versus total ACT decisions made. Below {N('60% accuracy')} over {N('5')} decisions, it raises its clarity floor autonomously and posts to the feed explaining why. Above {N('90%')} over {N('10')} decisions, it lowers the floor and becomes more autonomous. The PM can override at any point.</>,
+    jsx: <>The agent doesn&apos;t grade itself. Each call is checked against what happened next: an {H('ACT')} holds if the work shipped without being escalated later, an {H('ASK')} holds if someone answered rather than going ahead without it. The Team Report shows this sprint by sprint. Thresholds stay where the admin set them; what the agent may do on its own is earned separately, per kind of work, in its licences.</>,
   },
   {
     heading: 'Ad-hoc mid-sprint requests',

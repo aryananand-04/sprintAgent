@@ -48,7 +48,6 @@ insert into public.workspace_members (workspace_id, user_id, role) values (md5('
 insert into public.workspace_members (workspace_id, user_id, role) values (md5('demo-workspace')::uuid, md5('user-contrib')::uuid, 'contributor');
 insert into public.workspace_members (workspace_id, user_id, role) values (md5('demo-workspace')::uuid, md5('user-viewer')::uuid, 'viewer');
 insert into public.autonomy_policies (workspace_id, updated_by) values (md5('demo-workspace')::uuid, md5('user-admin')::uuid);
-insert into public.calibration (workspace_id, decision) select md5('demo-workspace')::uuid, d from unnest(enum_range(null::public.agent_decision)) d;
 
 insert into public.team_members (id, workspace_id, user_id, name, initials, title, skills, current_load, capacity, color)
 values (md5('ananya')::uuid, md5('demo-workspace')::uuid, null, 'Ananya Krishnan', 'AK', 'ML Engineer',
@@ -260,6 +259,42 @@ values (md5('task-done-5')::uuid, md5('demo-workspace')::uuid, md5('sprint-23'):
   '{}'::text[], 'Release Process', 2, array['qa', 'smoke-test', 'release']::text[], 'ACT',
   null, 66, 98, true, false,
   now() - interval '2 days', now() - interval '10080 minutes');
+insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (md5('demo-workspace')::uuid, md5('task-1')::uuid, 'triage', 'ai', 'ACT', 'Critical production bug with clear reproduction steps. Assigned to Arjun Nair — backend/api/python skill match, low current load. Dependency on auth service is low-risk.', '{}', now() - interval '180 minutes' + interval '10 minutes');
+insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (md5('demo-workspace')::uuid, md5('task-3')::uuid, 'triage', 'ai', 'ACT', 'Clear spec, approved designs, no blockers. Frontend task assigned to Meera Patel — react, typescript, css, animations skill match, available capacity.', '{}', now() - interval '300 minutes' + interval '10 minutes');
+insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (md5('demo-workspace')::uuid, md5('task-6')::uuid, 'triage', 'ai', 'ACT', 'Full-stack task, well-specified, assigned to Rahul for cross-functional coverage. Moderate risk due to PCI compliance — flagged for QA review post-implementation.', '{}', now() - interval '240 minutes' + interval '10 minutes');
+insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (md5('demo-workspace')::uuid, md5('task-9')::uuid, 'triage', 'ai', 'ACT', 'Standard QA coverage task. Assigned to Lakshmi Subramaniam — testing, qa, automation, cypress skill match, lowest load on team. Depends on task-1 and task-3 being code-complete.', '{}', now() - interval '120 minutes' + interval '10 minutes');
+insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (md5('demo-workspace')::uuid, md5('task-5')::uuid, 'triage', 'ai', 'ACT', 'Accessibility audit assigned to Meera Patel — design-systems, storybook, accessibility skill match. Low effort, clear scope, no blockers.', '{}', now() - interval '360 minutes' + interval '10 minutes');
+insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (md5('demo-workspace')::uuid, md5('task-4')::uuid, 'triage', 'ai', 'ACT', 'Well-scoped spike. No blockers, low risk, high strategic value. Recommend Rahul or Ananya based on availability at assignment time.', '{}', now() - interval '480 minutes' + interval '10 minutes');
+insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (md5('demo-workspace')::uuid, md5('task-7')::uuid, 'triage', 'ai', 'ACT', 'Simple CSS fix, fully reproducible. Effort low, clarity high. Can be absorbed mid-sprint without disrupting sprint goal. Assign to Dev or Rahul.', '{}', now() - interval '420 minutes' + interval '10 minutes');
+insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (md5('demo-workspace')::uuid, md5('task-10')::uuid, 'triage', 'ai', 'ASK', 'Worth fixing but not sprint-critical. Asking PM: should this be included in Sprint 23 or backlogged for a perf sprint? Needs prioritization decision.', '{}', now() - interval '300 minutes' + interval '10 minutes');
+insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (md5('demo-workspace')::uuid, md5('task-2')::uuid, 'triage', 'ai', 'ESCALATE', 'Critical compliance risk but zero clarity on requirements. High effort, high risk, two unresolved external dependencies. Human judgment required before any work begins.', '{}', now() - interval '2880 minutes' + interval '10 minutes');
+insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (md5('demo-workspace')::uuid, md5('task-11')::uuid, 'triage', 'ai', 'ESCALATE', 'Vikram Bose assigned but blocked on spec ambiguity — tool-calling, typescript, node skill match. Stacked discounts spec contradicts Slack thread from VP Growth. PM arbitration needed to unblock.', '{}', now() - interval '1440 minutes' + interval '10 minutes');
+insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (md5('demo-workspace')::uuid, md5('task-8')::uuid, 'triage', 'ai', 'ASK', 'PM decision (Sprint 23): deferred to Sprint 24. Requires payment provider selection spike, product spec, and cross-team coordination across checkout, auth, and payments. 13 story points — scope-breaking mid-sprint.', '{}', now() - interval '360 minutes' + interval '10 minutes');
+insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (md5('demo-workspace')::uuid, md5('task-12')::uuid, 'triage', 'ai', 'ACT', 'Well-defined, low-risk, low-effort analytics task. Can be absorbed at end of sprint or carried to Sprint 24. Assign to whoever finishes task-3 first.', '{}', now() - interval '720 minutes' + interval '10 minutes');
+insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (md5('demo-workspace')::uuid, md5('task-13')::uuid, 'triage', 'ai', 'ACT', 'Low urgency polish item. Clear scope, low effort. Carry if sprint capacity allows, otherwise Sprint 24.', '{}', now() - interval '600 minutes' + interval '10 minutes');
+insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (md5('demo-workspace')::uuid, md5('task-done-1')::uuid, 'triage', 'ai', 'ACT', 'Triaged.', '{}', now() - interval '4320 minutes' + interval '10 minutes');
+insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (md5('demo-workspace')::uuid, md5('task-done-2')::uuid, 'triage', 'ai', 'ACT', 'Triaged.', '{}', now() - interval '5760 minutes' + interval '10 minutes');
+insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (md5('demo-workspace')::uuid, md5('task-done-3')::uuid, 'triage', 'ai', 'ACT', 'Triaged.', '{}', now() - interval '7200 minutes' + interval '10 minutes');
+insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (md5('demo-workspace')::uuid, md5('task-done-4')::uuid, 'triage', 'ai', 'ACT', 'Triaged.', '{}', now() - interval '8640 minutes' + interval '10 minutes');
+insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (md5('demo-workspace')::uuid, md5('task-done-5')::uuid, 'triage', 'ai', 'ACT', 'Triaged.', '{}', now() - interval '10080 minutes' + interval '10 minutes');
 insert into public.task_dependencies (workspace_id, task_id, depends_on_task_id) values (md5('demo-workspace')::uuid, md5('task-9')::uuid, md5('task-1')::uuid);
 insert into public.task_dependencies (workspace_id, task_id, depends_on_task_id) values (md5('demo-workspace')::uuid, md5('task-9')::uuid, md5('task-3')::uuid);
 insert into public.task_dependencies (workspace_id, task_id, depends_on_task_id) values (md5('demo-workspace')::uuid, md5('task-5')::uuid, md5('task-3')::uuid);

@@ -37,8 +37,6 @@ const SPRINT_FIELDS = ['name', 'goal', 'committedPoints', 'totalPoints', 'veloci
 
 interface AgentPayload {
   decisions: Array<{ taskId: string | null; kind: 'triage' | 'assign'; source: 'ai' | 'rules'; decision: Task['decision'] | null; rationale: string; payload: Record<string, unknown> }>
-  calibration?: Record<'ACT' | 'ASK' | 'ESCALATE', { correct: number; total: number }>
-  policyTune?: { actMinClarity: number }
 }
 
 /** Translates one store transition into database writes the caller's role is allowed to make. */
@@ -121,22 +119,12 @@ export function planWrites(prev: State, next: State, ctx: Omit<SyncContext, 'sup
     ops.push(() => db.from('sprints').update(sprintToUpdate(next.sprint)).eq('id', next.sprint.id))
   }
 
-  /* autonomy policy: admins edit directly; PM clients may only self-tune ±1 via the agent route */
-  if (next.autonomyConfig !== prev.autonomyConfig) {
-    if (can(ctx.role, 'policy:edit')) {
-      ops.push(() => db.from('autonomy_policies').update(policyToUpdate(next.autonomyConfig)).eq('workspace_id', ws))
-    } else if (can(ctx.role, 'task:manage') && Math.abs(next.autonomyConfig.actMinClarity - prev.autonomyConfig.actMinClarity) === 1) {
-      agent.policyTune = { actMinClarity: next.autonomyConfig.actMinClarity }
-    }
+  /* autonomy policy: admins only */
+  if (next.autonomyConfig !== prev.autonomyConfig && can(ctx.role, 'policy:edit')) {
+    ops.push(() => db.from('autonomy_policies').update(policyToUpdate(next.autonomyConfig)).eq('workspace_id', ws))
   }
 
-  /* calibration (PM+ via agent route) */
-  if (next.calibration !== prev.calibration && can(ctx.role, 'task:manage')) {
-    const c = next.calibration
-    agent.calibration = { ACT: c.act, ASK: c.ask, ESCALATE: c.escalate }
-  }
-
-  if (canCreate && (agent.decisions.length || agent.calibration || agent.policyTune)) {
+  if (canCreate && agent.decisions.length) {
     ops.push(async () => {
       const res = await fetch('/api/agent/events', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },

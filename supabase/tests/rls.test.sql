@@ -88,7 +88,7 @@ select pg_temp.logout();
 select pg_temp.login('outsider@test.dev');
 select lives_ok($$select public.create_workspace('Other', 'other-ws')$$, 'any user can create a workspace');
 select is((select role::text from public.workspace_members where user_id = auth.uid()), 'admin', 'creator becomes admin');
-select is((select count(*)::int from public.calibration), 3, 'new workspace gets calibration rows');
+select is((select count(*)::int from public.autonomy_policies), 1, 'new workspace gets a default autonomy policy');
 select is((select count(*)::int from public.sprints where status = 'active'), 1, 'new workspace starts with an active sprint');
 select is((select count(*)::int from public.team_members where user_id = auth.uid()), 1, 'creator joins the team');
 select pg_temp.logout();

@@ -102,11 +102,11 @@ const SLIDES = [
     id: 'analytics',
     tag: 'Analytics & Audit',
     headline: 'Every decision is visible. Nothing is a black box.',
-    sub: 'The live feed logs every agent action with reasoning in plain English. The burndown shows you whether you\'re behind pace. Velocity trends across past sprints. And every ACT decision that led to a completed task improves the agent\'s calibration over time.',
+    sub: 'The live feed logs every agent action with reasoning in plain English. The burndown shows you whether you\'re behind pace. Velocity trends across past sprints. And the Team Report shows, sprint by sprint, how the agent\'s calls held up against what actually happened.',
     features: [
       { icon: Activity,     text: 'Live decision log — every action narrated in first person' },
       { icon: TrendingUp,   text: 'Burndown + velocity trend across 3 archived sprints' },
-      { icon: Users,        text: 'Team utilization + agent calibration accuracy over time' },
+      { icon: Users,        text: 'Team utilization, and how the agent’s calls held up across sprints' },
     ],
     stat: { value: '85%', label: 'ACT decision accuracy (calibrated from past sprints)' },
     cta: { label: 'See the data → Sprint Review', view: 'review' },

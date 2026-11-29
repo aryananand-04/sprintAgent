@@ -103,26 +103,6 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
-                },"calibration": {
-                  Row: {
-                    "correct": number,"decision": Database["public"]['Enums']["agent_decision"],"total": number,"updated_at": string,"workspace_id": string
-                  }
-                  ComputedFields: never
-                  Insert: {
-                    "correct"?: number,"decision": Database["public"]['Enums']["agent_decision"],"total"?: number,"updated_at"?: string,"workspace_id": string
-                  }
-                  Update: {
-                    "correct"?: number,"decision"?: Database["public"]['Enums']["agent_decision"],"total"?: number,"updated_at"?: string,"workspace_id"?: string
-                  }
-                  Relationships: [
-                    {
-      foreignKeyName: "calibration_workspace_id_workspaces_id_fk"
-      columns: ["workspace_id"]
-isOneToOne: false
-      referencedRelation: "workspaces"
-      referencedColumns: ["id"]
-    }
-                  ]
                 },"contributor_activity": {
                   Row: {
                     "member_id": string,"month": string,"workspace_id": string
@@ -357,6 +337,32 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "slack_installations_workspace_id_workspaces_id_fk"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sprint_receipts": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": string,"receipt": NonNullable<Json>,"revoked_at": string | null,"sprint_id": string,"token": string,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"receipt": NonNullable<Json>,"revoked_at"?: string | null,"sprint_id": string,"token": string,"workspace_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: string,"receipt"?: NonNullable<Json>,"revoked_at"?: string | null,"sprint_id"?: string,"token"?: string,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sprint_receipts_sprint_id_sprints_id_fk"
+      columns: ["sprint_id"]
+isOneToOne: false
+      referencedRelation: "sprints"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sprint_receipts_workspace_id_workspaces_id_fk"
       columns: ["workspace_id"]
 isOneToOne: false
       referencedRelation: "workspaces"

@@ -2,9 +2,10 @@
 // SPDX-FileCopyrightText: 2026 Akchhya Singh & Aryan Anand
 import { useSprintStore } from '../../store/useSprintStore'
 import { loadColor } from '../../lib/loadColor'
+import { TriageCalibration } from './TriageCalibration'
 
 export function TeamUtilization() {
-  const { tasks, team, escalations, calibration } = useSprintStore()
+  const { tasks, team, escalations } = useSprintStore()
 
   const rows = team.map(member => {
     const memberTasks = tasks.filter(t => t.assigneeId === member.id)
@@ -21,10 +22,6 @@ export function TeamUtilization() {
 
     return { member, done: done.length, inProgress: inProgress.length, blocked: blocked.length, ptsShipped, escCount, avgConf }
   })
-
-  const totalCorrect = calibration.act.correct + calibration.ask.correct
-  const totalDecisions = calibration.act.total + calibration.ask.total
-  const calibrationPct = totalDecisions > 0 ? Math.round((totalCorrect / totalDecisions) * 100) : null
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
@@ -92,37 +89,7 @@ export function TeamUtilization() {
           </div>
         </div>
 
-        {/* Agent calibration */}
-        <div style={{ padding: '12px 14px', borderRadius: 6, background: 'var(--muted)', border: '1px solid var(--border)' }}>
-          <div data-feature-id="calibration-section" className="label" style={{ marginBottom: 8 }}>Agent Calibration</div>
-          <p style={{ fontSize: 11, color: 'var(--muted-foreground)', marginBottom: 10, lineHeight: 1.6 }}>
-            Tracks ACT decisions that led to successful task completion.
-            {calibrationPct !== null ? ` Current accuracy: ` : ' Complete tasks to start building calibration data.'}
-            {calibrationPct !== null && (
-              <strong style={{ color: calibrationPct >= 80 ? 'var(--ok)' : calibrationPct >= 60 ? 'var(--warn)' : 'var(--crit)' }}>
-                {calibrationPct}% ({totalCorrect}/{totalDecisions} decisions)
-              </strong>
-            )}
-          </p>
-          <div style={{ display: 'flex', gap: 10 }}>
-            {(['act', 'ask', 'escalate'] as const).map(type => {
-              const data = calibration[type]
-              const pct = data.total > 0 ? Math.round((data.correct / data.total) * 100) : null
-              const color = type === 'act' ? 'var(--act)' : type === 'ask' ? 'var(--warn)' : 'var(--crit)'
-              return (
-                <div key={type} style={{ flex: 1, padding: '8px 10px', borderRadius: 5, background: 'var(--card)', border: '1px solid var(--border)', textAlign: 'center' }}>
-                  <div style={{ fontSize: 9, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.08em', color, marginBottom: 4, fontFamily: 'var(--font-mono), monospace' }}>
-                    {type === 'escalate' ? 'ESC' : type.toUpperCase()}
-                  </div>
-                  <div style={{ fontSize: 16, fontWeight: 800, color, fontFamily: 'var(--font-mono), monospace', lineHeight: 1 }}>
-                    {pct !== null ? `${pct}%` : '—'}
-                  </div>
-                  <div style={{ fontSize: 9, color: 'var(--muted-foreground)', marginTop: 3 }}>{data.total} decisions</div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
+        <TriageCalibration />
       </div>
     </div>
   )

@@ -29,7 +29,7 @@ const CATEGORIES: Category[] = [
     id: 'autonomy', icon: Shield, color: 'var(--ask-t)', label: 'Agent Autonomy',
     steps: [
       { title: 'Continuous agent loop',   liveIn: 'Agent Feed Island',  tourStep: 3,                              side: 'top',    desc: 'Runs every 60s: rebalances capacity, resolves blockers, monitors velocity, nudges stale escalations. Visible in the live feed at the bottom.' },
-      { title: 'Self-tuning',             liveIn: 'Team Report',        view: 'utilization', featureId: 'calibration-section', side: 'top',    desc: 'Agent tracks ACT accuracy. Below 60% over 5 decisions it raises its clarity floor. Above 90% over 10 decisions it lowers it — and posts why to the feed.' },
+      { title: 'How its calls held up',   liveIn: 'Team Report',        view: 'utilization', featureId: 'calibration-section', side: 'top',    desc: 'Sprint by sprint: ACT calls that shipped without a later escalation, ASK questions that got an answer, and how fast escalations were resolved. Measured from what happened, not from the agent.' },
       { title: 'Configurable thresholds', liveIn: 'Autonomy page',      view: 'autonomy',    featureId: 'autonomy-header',     side: 'right',  desc: 'PM tunes: ACT clarity, ASK clarity, escalation timer, capacity breach %, blocked hours, nudge hours, velocity deficit. All wired into the AI prompt.' },
       { title: 'Never auto-assign types', liveIn: 'Autonomy page',      view: 'autonomy',    featureId: 'autonomy-header',     side: 'right',  desc: 'Block specific task types (spike, design, urgent) from autonomous assignment. Agent always asks first, even if clarity is high.' },
       { title: 'Manual rebalance',        liveIn: 'Agent Settings',     view: 'autonomy',    featureId: 'autonomy-header',     side: 'right',  desc: 'Force-trigger capacity rebalancing on demand. Engineers above the load threshold have their lowest-priority task moved to a teammate with headroom.' },
@@ -74,7 +74,7 @@ const CATEGORIES: Category[] = [
       { title: '15 engineers',            liveIn: 'Sidebar + Team Report', view: 'utilization', featureId: 'team-report-header', side: 'bottom', desc: 'Each engineer has skills, capacity, and live load. The agent uses skill tags and load % for every single assignment decision.' },
       { title: 'Live load gauge',         liveIn: 'Sidebar, Board, Triage', view: 'utilization', featureId: 'team-report-header', side: 'bottom', desc: 'Consistent circular gauge across sidebar, kanban cards, triage queue, and assignee picker. Same data, same formula, everywhere.' },
       { title: 'Load color thresholds',   liveIn: 'Every load gauge',       view: 'utilization', featureId: 'team-report-header', side: 'bottom', desc: 'Single shared green / yellow / red thresholds across every panel in the app. One constant — no inconsistency.' },
-      { title: 'Team utilization report', liveIn: 'Team Report page',       view: 'utilization', featureId: 'calibration-section', side: 'top',   desc: 'Per-engineer breakdown: tasks done, active, blocked, pts shipped, avg assignment confidence, and agent calibration accuracy.' },
+      { title: 'Team utilization report', liveIn: 'Team Report page',       view: 'utilization', featureId: 'calibration-section', side: 'top',   desc: 'Per-engineer breakdown: tasks done, active, blocked, pts shipped, avg assignment confidence, and how the agent’s calls held up.' },
     ],
   },
   {

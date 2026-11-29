@@ -3,7 +3,7 @@
 // Pure conversions between database rows (snake_case) and domain types (src/types).
 import type { Tables, TablesInsert, TablesUpdate } from '@/db/database.types'
 import type {
-  Task, TeamMember, Sprint, EscalationItem, FeedEvent, AutonomyConfig, CalibrationData, SprintArchive, TaskComment,
+  Task, TeamMember, Sprint, EscalationItem, FeedEvent, AutonomyConfig, SprintArchive, TaskComment,
   AutonomyLicenseView, AgentSuggestion,
 } from '@/types'
 
@@ -219,7 +219,7 @@ export const commentFromRow = (r: Tables<'task_comments'>): TaskComment => ({
   timestamp: r.created_at,
 })
 
-/* ── Policy & calibration ──────────────────────────────────────────── */
+/* ── Policy ──────────────────────────────────────────── */
 export const policyFromRow = (r: Tables<'autonomy_policies'>): AutonomyConfig => ({
   actMinClarity: r.act_min_clarity,
   askMaxClarity: r.ask_max_clarity,
@@ -241,14 +241,6 @@ export const policyToUpdate = (c: AutonomyConfig): TablesUpdate<'autonomy_polici
   esc_nudge_hours: c.escNudgeHours,
   velocity_deficit_pts: c.velocityDeficitPts,
 })
-
-export function calibrationFromRows(rows: Tables<'calibration'>[]): CalibrationData {
-  const pick = (d: 'ACT' | 'ASK' | 'ESCALATE') => {
-    const r = rows.find((x) => x.decision === d)
-    return { correct: r?.correct ?? 0, total: r?.total ?? 0 }
-  }
-  return { act: pick('ACT'), ask: pick('ASK'), escalate: pick('ESCALATE') }
-}
 
 export const licenseFromRow = (r: Tables<'autonomy_licenses'>): AutonomyLicenseView => ({
   taskType: r.task_type, action: r.action, earned: r.earned_level as AutonomyLicenseView['earned'], cap: r.cap as AutonomyLicenseView['cap'],

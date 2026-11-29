@@ -105,12 +105,6 @@ export interface BurndownSnapshot {
   expected: number
 }
 
-export interface CalibrationData {
-  act:      { correct: number; total: number }
-  ask:      { correct: number; total: number }
-  escalate: { correct: number; total: number }
-}
-
 export interface AgentActionSnapshot {
   id: string
   type: 'assign' | 'triage' | 'rebalance'

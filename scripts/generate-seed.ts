@@ -66,7 +66,6 @@ out.push(
     (u) => `insert into public.workspace_members (workspace_id, user_id, role) values (${uid(WS)}, ${uid(u.key)}, '${u.role}');`,
   ),
   `insert into public.autonomy_policies (workspace_id, updated_by) values (${uid(WS)}, ${uid('user-admin')});`,
-  `insert into public.calibration (workspace_id, decision) select ${uid(WS)}, d from unnest(enum_range(null::public.agent_decision)) d;`,
   '',
 )
 
@@ -116,6 +115,13 @@ values (${uid(t.id)}, ${uid(WS)}, ${uid(SPRINT.id)}, ${q(t.title)}, ${q(t.descri
   ${arr(external)}, ${q(t.source)}, ${num(t.storyPoints)}, ${arr(t.tags)}, ${t.decision ? `'${t.decision}'` : 'null'},
   ${q(t.decisionReason)}, ${num(t.triageScore)}, ${num(t.confidence)}, ${bool(t.isAITriaged)}, ${bool(t.isAdHoc)},
   ${completedAt}, ${ago(t.createdAt)});`,
+  )
+}
+// The agent's triage of the current sprint, in the decision log (the hash chain is set by trigger).
+for (const t of INITIAL_TASKS.filter((x) => x.decision)) {
+  out.push(
+    `insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
+values (${uid(WS)}, ${uid(t.id)}, 'triage', '${t.isAITriaged ? 'ai' : 'rules'}', '${t.decision}', ${q(t.decisionReason ?? 'Triaged.')}, '{}', ${ago(t.createdAt)} + interval '10 minutes');`,
   )
 }
 for (const t of INITIAL_TASKS) {
