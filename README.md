@@ -4,6 +4,8 @@ Sprint admin, done by an agent that has to earn the right to act.
 
 It triages incoming work, assigns what's clear, asks one good question when a ticket is vague, and escalates anything risky to a human, with the reasoning written down every time. Nobody writes a status update. Nobody grooms "make checkout feel premium" at 4pm on a Thursday.
 
+![The sprint board: each ticket carries the agent's ACT, ASK or ESCALATE call](docs/screenshots/board.png)
+
 ## How it decides
 
 Every request lands in one of three lanes:
@@ -23,7 +25,11 @@ The agent runs on the server every few minutes, so nobody needs the app open.
 - **Every morning**: a standup written from what actually happened, at 9am in the workspace's time zone. Each person's *Yesterday* comes from their tickets' status changes and the pull requests that mention them, *Today* from the board. Linked people also get it in a Slack DM.
 - **End of sprint**: a Sprint Receipt, the sprint's admin itemised. Copy it as text, or share a link that shows team totals only (no names, titles or goals) and stops working when you stop sharing.
 
+<img src="docs/screenshots/receipt.png" alt="A Sprint Receipt: the sprint's admin, itemised" width="360" align="right">
+
 The Team Report shows how the agent's calls held up, sprint by sprint, measured from what happened next rather than from the agent's own opinion. An ACT holds if the work shipped without a later escalation. An ASK holds if someone answered it rather than going ahead without it.
+
+<br clear="right">
 
 ## How it earns the right to act
 
@@ -34,6 +40,8 @@ The agent doesn't get autonomy from a settings toggle. For each kind of work (bu
 - **Act**: it assigns.
 
 Every accepted or overridden suggestion is evidence. A licence goes up only when the evidence clears a published bar (for example, 20+ decisions with at least 80% agreement at 95% confidence) and comes down when recent decisions stop agreeing. Admins can set a ceiling; nobody can raise a licence by hand. Every decision is written to a hash-chained log you can export and verify offline (`npm run ledger:verify -- export.json`).
+
+![Licences per kind of work, with the evidence behind each level](docs/screenshots/licences.png)
 
 The rules are an open spec: [docs/earned-autonomy-spec.md](docs/earned-autonomy-spec.md) (CC BY 4.0).
 
@@ -71,6 +79,8 @@ Everything else is optional and off until you add its keys to `.env.local` (all 
 - GitHub App, Slack app, Linear and Jira OAuth keys for the integrations.
 - `STRIPE_*` for billing. Without it, workspaces stay on Free; the demo workspace is seeded on Business.
 - `npm run jobs:dev` runs the background jobs (agent loop, deliveries, imports) through a local Inngest.
+
+To put it on the internet, follow [docs/deploy.md](docs/deploy.md).
 
 ## Checks
 

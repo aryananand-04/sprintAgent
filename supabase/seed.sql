@@ -333,7 +333,7 @@ values (md5('feed-4')::uuid, md5('demo-workspace')::uuid, 'escalate', 'I cannot 
   null,
   'ESCALATE', now() - interval '55 minutes');
 insert into public.feed_events (id, workspace_id, type, message, task_id, member_id, decision, created_at)
-values (md5('feed-5')::uuid, md5('demo-workspace')::uuid, 'risk', 'Sprint health downgraded to AT RISK. Velocity is behind expected pace — 34/68 pts with 4 days remaining. Recommend reviewing low-priority backlog items for deferral.', null,
+values (md5('feed-5')::uuid, md5('demo-workspace')::uuid, 'risk', 'Sprint health downgraded to AT RISK. Velocity is behind expected pace — 18/68 pts done. Recommend reviewing low-priority backlog items for deferral.', null,
   null,
   'ESCALATE', now() - interval '42 minutes');
 insert into public.feed_events (id, workspace_id, type, message, task_id, member_id, decision, created_at)
@@ -353,7 +353,7 @@ values (md5('feed-8')::uuid, md5('demo-workspace')::uuid, 'escalate', 'I detecte
   null,
   'ESCALATE', now() - interval '7 minutes');
 insert into public.feed_events (id, workspace_id, type, message, task_id, member_id, decision, created_at)
-values (md5('feed-9')::uuid, md5('demo-workspace')::uuid, 'status', 'Sprint progress: 34/68 committed pts done. 5 days remaining. 3 open escalations require PM attention.', null,
+values (md5('feed-9')::uuid, md5('demo-workspace')::uuid, 'status', 'Sprint progress: 18/68 committed pts done. 2 open escalations need a PM decision.', null,
   null,
   'ASK', now() - interval '2 minutes');
 
@@ -377,13 +377,15 @@ insert into public.predictions (workspace_id, task_id, task_type, action, mode, 
 select md5('demo-workspace')::uuid, md5('task-1')::uuid, 'design', 'assign', 'shadow', md5('ananya')::uuid, 'Earlier sprint', case when g % 2 = 0 and g / 2 <= 2 then 'disagree' else 'agree' end::public.prediction_outcome,
   md5('ananya')::uuid, now() - ((6 - g) * interval '9 hours') - interval '1 day', now() - ((6 - g) * interval '9 hours') - interval '2 days'
 from generate_series(1, 6) g;
--- Licence rows are recomputed by the agent tick; these match the history above.
 insert into public.autonomy_licenses (workspace_id, task_type, action, earned_level, n, agree, lower_bound, reason, changed_at)
-select md5('demo-workspace')::uuid, p.task_type, p.action, v.earned, count(*), count(*) filter (where p.outcome = 'agree'), 0, 'Seeded history', now() - interval '3 days'
-from public.predictions p
-join (values ('bug'::public.task_type, 'assign'::public.licensed_action, 3), ('chore'::public.task_type, 'assign'::public.licensed_action, 2), ('bug'::public.task_type, 'rebalance'::public.licensed_action, 2), ('feature'::public.task_type, 'assign'::public.licensed_action, 1), ('design'::public.task_type, 'assign'::public.licensed_action, 1)) v(task_type, action, earned)
-  on v.task_type = p.task_type and v.action = p.action
-where p.workspace_id = md5('demo-workspace')::uuid
-group by p.task_type, p.action, v.earned;
+values (md5('demo-workspace')::uuid, 'bug', 'assign', 3, 64, 63, 0.9166570109970937, 'Agreed 63/64 times (at least 92% at 95% confidence).', now() - interval '3 days');
+insert into public.autonomy_licenses (workspace_id, task_type, action, earned_level, n, agree, lower_bound, reason, changed_at)
+values (md5('demo-workspace')::uuid, 'chore', 'assign', 2, 26, 25, 0.8110682300804161, 'Agreed 25/26 times (at least 81% at 95% confidence).', now() - interval '3 days');
+insert into public.autonomy_licenses (workspace_id, task_type, action, earned_level, n, agree, lower_bound, reason, changed_at)
+values (md5('demo-workspace')::uuid, 'bug', 'rebalance', 2, 30, 29, 0.8332924860304112, 'Agreed 29/30 times (at least 83% at 95% confidence).', now() - interval '3 days');
+insert into public.autonomy_licenses (workspace_id, task_type, action, earned_level, n, agree, lower_bound, reason, changed_at)
+values (md5('demo-workspace')::uuid, 'feature', 'assign', 1, 14, 11, 0.5241027622679172, 'Agreed 11/14 times (at least 52% at 95% confidence).', now() - interval '3 days');
+insert into public.autonomy_licenses (workspace_id, task_type, action, earned_level, n, agree, lower_bound, reason, changed_at)
+values (md5('demo-workspace')::uuid, 'design', 'assign', 1, 6, 4, 0.2999883213415286, 'Agreed 4/6 times (at least 30% at 95% confidence).', now() - interval '3 days');
 -- The demo shows every feature: it is on Business (set by hand, as an Enterprise contract would be).
 insert into public.workspace_billing (workspace_id, plan, status) values (md5('demo-workspace')::uuid, 'business', 'active');

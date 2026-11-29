@@ -11,6 +11,7 @@ import { writeFileSync } from 'node:fs'
 import { INITIAL_TASKS } from '../src/data/tasks'
 import { TEAM } from '../src/data/team'
 import { SPRINT, INITIAL_ESCALATIONS, INITIAL_FEED, INITIAL_SPRINT_HISTORY } from '../src/data/sprint'
+import { evaluateLicense, type Level } from '../src/logic/earnedAutonomy'
 
 const NOW = Date.now()
 const WS = 'demo-workspace'
@@ -179,14 +180,21 @@ select ${uid(WS)}, ${anyTask}, '${h.type}', '${h.action}', 'shadow', ${uid(TEAM[
 from generate_series(1, ${h.n}) g;`,
   )
 }
-out.push(`-- Licence rows are recomputed by the agent tick; these match the history above.
-insert into public.autonomy_licenses (workspace_id, task_type, action, earned_level, n, agree, lower_bound, reason, changed_at)
-select ${uid(WS)}, p.task_type, p.action, v.earned, count(*), count(*) filter (where p.outcome = 'agree'), 0, 'Seeded history', now() - interval '3 days'
-from public.predictions p
-join (values ${HISTORY.map((h) => `('${h.type}'::public.task_type, '${h.action}'::public.licensed_action, ${h.earned})`).join(', ')}) v(task_type, action, earned)
-  on v.task_type = p.task_type and v.action = p.action
-where p.workspace_id = ${uid(WS)}
-group by p.task_type, p.action, v.earned;`)
+// Licence rows exactly as the agent tick would compute them from the history above (same outcome
+// order), so the demo shows real bounds and reasons from the first page load.
+for (const h of HISTORY) {
+  const k = Math.floor(h.n / (h.disagree + 1))
+  const outcomes = Array.from({ length: h.n }, (_, i) => {
+    const g = i + 1
+    return { agree: !(g % k === 0 && Math.floor(g / k) <= h.disagree), at: new Date(Date.UTC(2026, 0, 1) + g * 9 * 3_600_000).toISOString() }
+  })
+  const e = evaluateLicense({ action: h.action, earned: h.earned as Level, cap: 3, outcomes })
+  if (e.earned !== h.earned) throw new Error(`Seed history for ${h.type} ${h.action} doesn't hold L${h.earned}`)
+  out.push(
+    `insert into public.autonomy_licenses (workspace_id, task_type, action, earned_level, n, agree, lower_bound, reason, changed_at)
+values (${uid(WS)}, '${h.type}', '${h.action}', ${e.earned}, ${e.n}, ${e.agree}, ${e.lower}, ${q(e.reason)}, now() - interval '3 days');`,
+  )
+}
 
 out.push(`-- The demo shows every feature: it is on Business (set by hand, as an Enterprise contract would be).
 insert into public.workspace_billing (workspace_id, plan, status) values (${uid(WS)}, 'business', 'active');`)

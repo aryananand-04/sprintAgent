@@ -81,7 +81,7 @@ export const INITIAL_FEED: FeedEvent[] = [
     id: 'feed-5',
     timestamp: new Date(Date.now() - 42 * 60000).toISOString(),
     type: 'risk',
-    message: 'Sprint health downgraded to AT RISK. Velocity is behind expected pace — 34/68 pts with 4 days remaining. Recommend reviewing low-priority backlog items for deferral.',
+    message: 'Sprint health downgraded to AT RISK. Velocity is behind expected pace — 18/68 pts done. Recommend reviewing low-priority backlog items for deferral.',
     decision: 'ESCALATE',
   },
   {
@@ -121,7 +121,7 @@ export const INITIAL_FEED: FeedEvent[] = [
     id: 'feed-9',
     timestamp: new Date(Date.now() - 2 * 60000).toISOString(),
     type: 'status',
-    message: 'Sprint progress: 34/68 committed pts done. 5 days remaining. 3 open escalations require PM attention.',
+    message: 'Sprint progress: 18/68 committed pts done. 2 open escalations need a PM decision.',
     decision: 'ASK',
   },
 ]
