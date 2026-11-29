@@ -1,123 +1,91 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 // SPDX-FileCopyrightText: 2026 Akchhya Singh & Aryan Anand
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useSprintStore } from '../../store/useSprintStore'
 
-/** Records today's snapshot if not already done, then renders the SVG chart. */
+/** Records today's snapshot if not already done, then renders the burndown (actual vs ideal). */
 export function BurndownChart() {
   const { sprint, burndownSnapshots, recordBurndownSnapshot } = useSprintStore()
+  const [hover, setHover] = useState<number | null>(null)
 
   useEffect(() => {
     recordBurndownSnapshot()
   }, [sprint.completedPoints, recordBurndownSnapshot])
 
-  if (burndownSnapshots.length < 2) {
+  if (burndownSnapshots.length < 2 || sprint.committedPoints <= 0) {
     return (
-      <div style={{ padding: '20px 0', textAlign: 'center' }}>
-        <p style={{ fontSize: 11, color: 'var(--muted-foreground)' }}>Burndown builds as you complete tasks each day.</p>
-        <p style={{ fontSize: 10, color: 'var(--muted-foreground)', marginTop: 3 }}>Mark tasks done to see the chart populate.</p>
+      <div className="py-6 text-center">
+        <p className="text-[13px] text-mute">The burndown builds as tasks are finished each day.</p>
+        <p className="mt-1 text-[12px] text-mute">Mark tasks done to see it fill in.</p>
       </div>
     )
   }
 
-  // Build a 14-day ideal line + actual snapshots
-  const total    = sprint.committedPoints
-  const days     = 14
-  const W        = 320
-  const H        = 120
-  const PAD      = { t: 8, r: 8, b: 24, l: 32 }
-  const chartW   = W - PAD.l - PAD.r
-  const chartH   = H - PAD.t - PAD.b
+  const total = sprint.committedPoints
+  const days = 14
+  const W = 640, H = 200
+  const PAD = { t: 12, r: 12, b: 28, l: 36 }
+  const chartW = W - PAD.l - PAD.r
+  const chartH = H - PAD.t - PAD.b
+  const xFor = (d: number) => PAD.l + Math.min(d / days, 1) * chartW
+  const yFor = (remaining: number) => PAD.t + (remaining / total) * chartH
 
-  // Ideal: starts at `total`, ends at 0
-  const idealPoints = Array.from({ length: days + 1 }, (_, i) => ({
-    x: PAD.l + (i / days) * chartW,
-    y: PAD.t + ((total - (total / days) * i) / total) * chartH,
-  }))
-
-  // Actual snapshots — map date to elapsed day index
-  const sortedSnaps = [...burndownSnapshots].sort((a, b) => a.date.localeCompare(b.date))
-  const firstDate   = new Date(sortedSnaps[0].date)
-
-  const actualPoints = sortedSnaps.map(s => {
-    const daysElapsed = Math.round((new Date(s.date).getTime() - firstDate.getTime()) / 86_400_000)
-    return {
-      x: PAD.l + Math.min(daysElapsed / days, 1) * chartW,
-      y: PAD.t + ((total - s.completed) / total) * chartH,
-    }
+  const sorted = [...burndownSnapshots].sort((a, b) => a.date.localeCompare(b.date))
+  const first = new Date(sorted[0].date).getTime()
+  const actual = sorted.map(s => {
+    const day = Math.round((new Date(s.date).getTime() - first) / 86_400_000)
+    return { day, date: s.date, remaining: Math.max(0, total - s.completed), x: xFor(day), y: yFor(Math.max(0, total - s.completed)) }
   })
-
-  const toPath = (pts: { x: number; y: number }[]) =>
-    pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')
-
-  // Y-axis labels
-  const yTicks = [0, Math.round(total * 0.5), total]
+  const path = (pts: { x: number; y: number }[]) => pts.map((p, i) => `${i ? 'L' : 'M'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')
+  const yTicks = [total, Math.round(total / 2), 0]
+  const h = hover !== null ? actual[hover] : null
 
   return (
-    <div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 8, fontSize: 10, color: 'var(--muted-foreground)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-          <div style={{ width: 20, height: 1, background: 'var(--border)', borderTop: '1px dashed var(--muted-foreground)' }} />
-          <span>Ideal</span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-          <div style={{ width: 20, height: 2, background: 'var(--act)', borderRadius: 1 }} />
-          <span>Actual</span>
-        </div>
+    <figure>
+      <div className="mb-2 flex items-center gap-4 text-[12px] text-ink-2">
+        <span className="flex items-center gap-1.5"><span className="h-0.5 w-5 rounded-full bg-[var(--chart-series)]" /> Remaining</span>
+        <span className="flex items-center gap-1.5"><span className="w-5 border-t-2 border-dashed border-mute" /> Ideal pace</span>
       </div>
 
-      <svg width={W} height={H} style={{ overflow: 'visible', display: 'block' }}>
-        {/* Y-axis ticks */}
-        {yTicks.map(v => {
-          const y = PAD.t + ((total - v) / total) * chartH
-          return (
+      <div className="relative">
+        <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full overflow-visible" role="img" aria-label={`Burndown: ${total - sprint.completedPoints} of ${total} points remaining`}>
+          {yTicks.map(v => (
             <g key={v}>
-              <line x1={PAD.l - 4} y1={y} x2={PAD.l} y2={y} stroke="var(--border)" strokeWidth={1} />
-              <text x={PAD.l - 6} y={y + 3.5} textAnchor="end" fontSize={8} fill="var(--muted-foreground)" style={{ fontFamily: "var(--font-mono), monospace" }}>
-                {v}
-              </text>
+              <line x1={PAD.l} x2={PAD.l + chartW} y1={yFor(v)} y2={yFor(v)} stroke="var(--line-soft)" strokeWidth={1} />
+              <text x={PAD.l - 8} y={yFor(v) + 4} textAnchor="end" fontSize={11} fill="var(--mute)">{v}</text>
             </g>
-          )
-        })}
-
-        {/* Day labels */}
-        {[0, 7, 14].map(d => (
-          <text key={d} x={PAD.l + (d / days) * chartW} y={H - 4}
-            textAnchor="middle" fontSize={8} fill="var(--muted-foreground)" style={{ fontFamily: "var(--font-mono), monospace" }}>
-            d{d}
-          </text>
-        ))}
-
-        {/* Axes */}
-        <line x1={PAD.l} y1={PAD.t} x2={PAD.l} y2={PAD.t + chartH} stroke="var(--border)" strokeWidth={1} />
-        <line x1={PAD.l} y1={PAD.t + chartH} x2={PAD.l + chartW} y2={PAD.t + chartH} stroke="var(--border)" strokeWidth={1} />
-
-        {/* Ideal line — dashed */}
-        <path d={toPath(idealPoints)} fill="none" stroke="var(--muted-foreground)" strokeWidth={1} strokeDasharray="4 3" opacity={0.5} />
-
-        {/* Actual area fill */}
-        {actualPoints.length > 1 && (
-          <path
-            d={`${toPath(actualPoints)} L ${actualPoints[actualPoints.length - 1].x} ${PAD.t + chartH} L ${PAD.l} ${PAD.t + chartH} Z`}
-            fill="var(--act)" opacity={0.08}
-          />
+          ))}
+          {[0, 7, 14].map(d => (
+            <text key={d} x={xFor(d)} y={H - 8} textAnchor="middle" fontSize={11} fill="var(--mute)">Day {d}</text>
+          ))}
+          <line x1={xFor(0)} y1={yFor(total)} x2={xFor(days)} y2={yFor(0)} stroke="var(--mute)" strokeWidth={1.5} strokeDasharray="5 4" />
+          <path d={`${path(actual)} L ${actual.at(-1)!.x} ${yFor(0)} L ${actual[0].x} ${yFor(0)} Z`} fill="var(--chart-series)" opacity={0.1} />
+          <path d={path(actual)} fill="none" stroke="var(--chart-series)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+          {h && <line x1={h.x} x2={h.x} y1={PAD.t} y2={PAD.t + chartH} stroke="var(--line)" strokeWidth={1} />}
+          {actual.map((p, i) => (
+            <g key={p.date} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}>
+              <circle cx={p.x} cy={p.y} r={14} fill="transparent" />
+              <circle cx={p.x} cy={p.y} r={4} fill="var(--chart-series)" stroke="var(--paper)" strokeWidth={2} />
+            </g>
+          ))}
+        </svg>
+        {h && (
+          <div role="status" className="pointer-events-none absolute -translate-x-1/2 -translate-y-full rounded-lg bg-ink px-2.5 py-1.5 text-[12px] text-paper shadow-lift"
+            style={{ left: `${(h.x / W) * 100}%`, top: `${(h.y / H) * 100}%`, marginTop: -10 }}>
+            Day {h.day}: <span className="font-semibold tabular-nums">{h.remaining} pt</span> left
+          </div>
         )}
-
-        {/* Actual line */}
-        {actualPoints.length > 1 && (
-          <path d={toPath(actualPoints)} fill="none" stroke="var(--act)" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-        )}
-
-        {/* Dots on actual */}
-        {actualPoints.map((p, i) => (
-          <circle key={i} cx={p.x} cy={p.y} r={3} fill="var(--act)" />
-        ))}
-      </svg>
-
-      <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 6, fontSize: 10, color: 'var(--muted-foreground)', fontFamily: 'var(--font-mono), monospace' }}>
-        <span>{sprint.completedPoints}pt completed</span>
-        <span>{sprint.committedPoints - sprint.completedPoints}pt remaining</span>
       </div>
-    </div>
+
+      <figcaption className="mt-2 flex justify-between text-[12.5px] tabular-nums text-mute">
+        <span><span className="font-semibold text-ink">{sprint.completedPoints} pt</span> done</span>
+        <span><span className="font-semibold text-ink">{total - sprint.completedPoints} pt</span> remaining</span>
+      </figcaption>
+      <table className="sr-only">
+        <caption>Burndown by day</caption>
+        <thead><tr><th scope="col">Day</th><th scope="col">Points remaining</th></tr></thead>
+        <tbody>{actual.map(p => <tr key={p.date}><td>{p.day}</td><td>{p.remaining}</td></tr>)}</tbody>
+      </table>
+    </figure>
   )
 }

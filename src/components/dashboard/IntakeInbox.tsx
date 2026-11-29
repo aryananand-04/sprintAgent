@@ -2,18 +2,20 @@
 // SPDX-FileCopyrightText: 2026 Akchhya Singh & Aryan Anand
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Inbox, CheckCircle, Zap, AlertTriangle } from 'lucide-react'
+import { CheckCircle, Zap, AlertTriangle } from 'lucide-react'
 import { useSprintStore } from '../../store/useSprintStore'
 import { TaskCard } from './TaskCard'
 import { GitHubImport } from './GitHubImport'
 import { checkForDuplicate, type DuplicateResult } from '../../services/duplicateDetection'
 import type { UrgencyLevel } from '../../types'
+import { cn } from '../../lib/utils'
+import { DECISION_PILL, TONE_PILL, card, decisionLabel, field, fine, pill, sectionTitle, viewBody, viewHeader, viewTitle } from './styles'
 
-const URGENCY_OPTIONS: { value: UrgencyLevel; label: string; color: string }[] = [
-  { value: 'critical', label: 'Critical', color: 'var(--crit)' },
-  { value: 'high',     label: 'High',     color: 'var(--warn)' },
-  { value: 'medium',   label: 'Medium',   color: 'var(--muted-foreground)' },
-  { value: 'low',      label: 'Low',      color: 'var(--muted-foreground)' },
+const URGENCY_OPTIONS: { value: UrgencyLevel; label: string }[] = [
+  { value: 'critical', label: 'Critical' },
+  { value: 'high',     label: 'High' },
+  { value: 'medium',   label: 'Medium' },
+  { value: 'low',      label: 'Low' },
 ]
 
 export function IntakeInbox() {
@@ -27,7 +29,6 @@ export function IntakeInbox() {
 
   const backlogTasks = tasks.filter(t => t.status === 'backlog' || t.isNew)
   const recentAdHoc  = tasks.filter(t => t.isAdHoc).slice(0, 5)
-  const currentUrgencyColor = URGENCY_OPTIONS.find(o => o.value === urgency)?.color ?? 'var(--muted-foreground)'
 
   const handleCheckDuplicate = async (text: string) => {
     if (!text.trim() || checkingDup) return
@@ -50,30 +51,26 @@ export function IntakeInbox() {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-      {/* Header */}
-      <div style={{ flexShrink: 0, padding: '13px 18px', borderBottom: '1px solid var(--border)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 3 }}>
-          <Inbox size={13} style={{ color: 'var(--act)' }} strokeWidth={1.5} />
-          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--foreground)', letterSpacing: '-0.015em' }}>Intake</span>
+    <div className="flex h-full flex-col overflow-hidden">
+      <div className={viewHeader}>
+        <div className="mb-1 flex items-center gap-2.5">
+          <h1 className={viewTitle}>Intake</h1>
           <AnimatePresence>
             {backlogTasks.length > 0 && (
               <motion.span key={backlogTasks.length}
                 initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.6, opacity: 0 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                style={{ fontSize: 10, fontWeight: 700, padding: '1px 6px', borderRadius: 8, background: 'var(--act-bg)', border: '1px solid var(--act-bd)', color: 'var(--act-t)', fontFamily: 'var(--font-mono), monospace' }}
-              >{backlogTasks.length}</motion.span>
+                className={cn(pill, 'font-semibold tabular-nums', TONE_PILL.agent)}
+              >{backlogTasks.length} waiting</motion.span>
             )}
           </AnimatePresence>
         </div>
-        <p style={{ fontSize: 11, color: 'var(--muted-foreground)' }}>
-          Describe a request. Agent triages and assigns autonomously — no clicks needed.
-        </p>
+        <p className={fine}>Describe a request. The agent triages and assigns it; nobody has to click anything.</p>
       </div>
 
-      <div style={{ flex: 1, overflowY: 'auto' }}>
+      <div className={cn(viewBody, 'flex flex-col gap-6')}>
         {/* Submit form */}
-        <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border)' }}>
+        <section className={cn(card, 'p-4')}>
           <textarea
             data-tour-step="4"
             value={input}
@@ -82,41 +79,30 @@ export function IntakeInbox() {
             onBlur={() => handleCheckDuplicate(input)}
             placeholder="Describe the request… the agent handles everything from here"
             rows={3}
-            style={{
-              width: '100%', background: 'var(--card)', border: '1px solid var(--border)',
-              borderRadius: 6, fontSize: 12, color: 'var(--foreground)', padding: '10px 12px',
-              resize: 'none', outline: 'none', fontFamily: 'var(--font-sans), sans-serif', lineHeight: 1.6,
-              transition: 'border-color 0.12s, box-shadow 0.12s',
-            }}
-            onFocus={e => { e.currentTarget.style.borderColor = 'var(--act)'; e.currentTarget.style.boxShadow = '0 0 0 3px var(--act-bg)' }}
+            className={cn(field, 'resize-none bg-paper-2 px-3.5 py-3 text-[14px] leading-relaxed')}
           />
 
-          {/* Duplicate warning */}
           {duplicate?.isDuplicate && (
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 7, marginTop: 6, padding: '8px 11px', borderRadius: 5, background: 'rgba(217,119,6,0.08)', border: '1px solid rgba(217,119,6,0.24)' }}>
-              <AlertTriangle size={11} style={{ color: 'var(--warn)', flexShrink: 0, marginTop: 1 }} strokeWidth={1.5} />
-              <span style={{ fontSize: 11, color: 'var(--foreground)', lineHeight: 1.5 }}>
-                <strong style={{ color: 'var(--warn)' }}>Possible duplicate ({duplicate.similarity}%):</strong> &quot;{duplicate.similarTaskTitle}&quot; is already in the backlog. {duplicate.reason}
+            <div className={cn('mt-2 flex items-start gap-2 rounded-xl px-3 py-2.5', TONE_PILL.ask)}>
+              <AlertTriangle size={14} className="mt-0.5 shrink-0" strokeWidth={1.75} />
+              <span className="text-[12.5px] leading-relaxed text-ink">
+                <strong className="text-ask-accent">Possible duplicate ({duplicate.similarity}%):</strong> &quot;{duplicate.similarTaskTitle}&quot; is already in the backlog. {duplicate.reason}
               </span>
             </div>
           )}
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 8 }}>
-            <select value={urgency} onChange={e => setUrgency(e.target.value as UrgencyLevel)}
-              style={{ background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 5, fontSize: 11, color: currentUrgencyColor, padding: '5px 8px', outline: 'none', cursor: 'pointer', fontFamily: 'var(--font-sans), sans-serif', fontWeight: 600 }}
-            >
-              {URGENCY_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-            </select>
-
-            <button
-              onClick={handleSubmit}
-              disabled={!input.trim() || submitting}
-              className="btn btn-primary"
-              style={{ marginLeft: 'auto' }}
-            >
-              <Zap size={10} strokeWidth={2} />
+          <div className="mt-3 flex items-center gap-2">
+            <label className="flex items-center gap-2 text-[12.5px] text-mute">
+              Urgency
+              <select value={urgency} onChange={e => setUrgency(e.target.value as UrgencyLevel)}
+                className="h-8 rounded-lg bg-paper px-2 text-[13px] font-medium text-ink ring-1 ring-inset ring-line outline-none focus:ring-2 focus:ring-agent-accent">
+                {URGENCY_OPTIONS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </label>
+            <button onClick={handleSubmit} disabled={!input.trim() || submitting} className="btn btn-primary ml-auto">
+              <Zap size={13} strokeWidth={2} />
               {submitting ? 'Handing off…' : 'Hand off to Agent'}
-              <span style={{ fontSize: 10, opacity: 0.6 }}>⌘↵</span>
+              <span className="text-[11px] opacity-60">⌘↵</span>
             </button>
           </div>
 
@@ -124,63 +110,52 @@ export function IntakeInbox() {
             {lastAdded && (
               <motion.div
                 initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
-                style={{ marginTop: 10, padding: '9px 12px', borderRadius: 6, overflow: 'hidden', background: 'var(--act-bg)', border: '1px solid var(--act-bd)', display: 'flex', alignItems: 'flex-start', gap: 7 }}
+                className="overflow-hidden"
               >
-                <CheckCircle size={11} style={{ color: 'var(--ok)', flexShrink: 0, marginTop: 1 }} strokeWidth={1.5} />
-                <div style={{ fontSize: 11, color: 'var(--muted-foreground)', lineHeight: 1.5 }}>
-                  <span style={{ color: 'var(--act-t)', fontWeight: 600 }}>Agent received:</span> &quot;{lastAdded}&quot; — watch the feed for triage decision and assignment.
+                <div className={cn('mt-3 flex items-start gap-2 rounded-xl px-3 py-2.5', TONE_PILL.act)}>
+                  <CheckCircle size={14} className="mt-0.5 shrink-0" strokeWidth={1.75} />
+                  <div className="text-[12.5px] leading-relaxed text-ink-2">
+                    <span className="font-semibold text-act-accent">The agent has it:</span> &quot;{lastAdded}&quot;. Watch the feed for the triage call and the assignment.
+                  </div>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
-        </div>
+        </section>
 
-        {/* GitHub import */}
-        <div style={{ borderBottom: '1px solid var(--border)' }}>
+        <section className={cn(card, 'overflow-hidden')}>
           <GitHubImport />
-        </div>
+        </section>
 
-        {/* Recent ad-hoc */}
         {recentAdHoc.length > 0 && (
-          <div style={{ padding: '14px 18px', borderBottom: '1px solid var(--border)' }}>
-            <div className="label" style={{ marginBottom: 9 }}>Recent Requests</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              {recentAdHoc.map(task => {
-                const decStyle: Record<string, { color: string; bg: string; bd: string }> = {
-                  ACT: { color: 'var(--act-t)', bg: 'var(--act-bg)', bd: 'var(--act-bd)' },
-                  ASK: { color: 'var(--ask-t)', bg: 'var(--ask-bg)', bd: 'var(--ask-bd)' },
-                  ESCALATE: { color: 'var(--esc-t)', bg: 'var(--esc-bg)', bd: 'var(--esc-bd)' },
-                }
-                const dc = task.decision ? decStyle[task.decision] : null
-                return (
-                  <div key={task.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 11px', borderRadius: 5, background: 'var(--muted)', border: '1px solid var(--border)' }}>
-                    <p style={{ fontSize: 12, color: 'var(--foreground)', fontWeight: 500, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>{task.title}</p>
-                    {dc && task.decision && (
-                      <span style={{ fontSize: 9, fontWeight: 800, padding: '1px 5px', borderRadius: 3, background: dc.bg, border: `1px solid ${dc.bd}`, color: dc.color, fontFamily: 'var(--font-mono), monospace', flexShrink: 0 }}>
-                        {task.decision === 'ESCALATE' ? 'ESC' : task.decision}
-                      </span>
-                    )}
-                  </div>
-                )
-              })}
+          <section>
+            <h2 className={cn(sectionTitle, 'mb-2')}>Recent requests</h2>
+            <div className="flex flex-col gap-1.5">
+              {recentAdHoc.map(task => (
+                <div key={task.id} className={cn(card, 'flex items-center gap-3 px-3.5 py-2.5')}>
+                  <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink">{task.title}</p>
+                  {task.decision && (
+                    <span className={cn(pill, 'shrink-0 font-semibold uppercase tracking-[0.08em] ring-1 ring-inset', DECISION_PILL[task.decision])}>{decisionLabel(task.decision)}</span>
+                  )}
+                </div>
+              ))}
             </div>
-          </div>
+          </section>
         )}
 
-        {/* Backlog */}
-        <div style={{ padding: '14px 18px' }}>
-          <div className="label" style={{ marginBottom: 9 }}>Backlog ({backlogTasks.length})</div>
+        <section>
+          <h2 className={cn(sectionTitle, 'mb-2')}>Backlog <span className="font-normal text-mute">({backlogTasks.length})</span></h2>
           {backlogTasks.length === 0 ? (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '28px 0', gap: 8 }}>
-              <CheckCircle size={14} style={{ color: 'var(--ok)' }} strokeWidth={1.5} />
-              <p style={{ fontSize: 11, color: 'var(--muted-foreground)', fontWeight: 500 }}>Backlog clear</p>
+            <div className="flex flex-col items-center gap-2 py-8">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-act-tint text-act-accent"><CheckCircle size={16} strokeWidth={1.75} /></span>
+              <p className="text-[13px] font-medium text-mute">Backlog clear</p>
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div className="flex flex-col gap-2">
               {backlogTasks.map(task => <TaskCard key={task.id} task={task} />)}
             </div>
           )}
-        </div>
+        </section>
       </div>
     </div>
   )

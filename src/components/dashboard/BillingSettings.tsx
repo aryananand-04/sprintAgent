@@ -52,18 +52,18 @@ export function BillingSettings({ isAdmin }: { isAdmin: boolean }) {
 
   return (
     <div>
-      <p className="mb-1 text-xs font-bold text-foreground">Plan: {PLAN_NAMES[b.plan]}</p>
-      <p className="mb-2 text-[11px] leading-relaxed text-muted-foreground">{statusLine(b)}</p>
-      <dl className="mb-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[11px]">
-        <dt className="text-muted-foreground">AI calls this month</dt>
-        <dd className="font-mono text-foreground">{b.ai.limit === 0 ? 'Not on Free (rules only)' : usageLine(b.ai.used, lim(b.ai.limit))}</dd>
-        <dt className="text-muted-foreground">Active contributors</dt>
-        <dd className="font-mono text-foreground">{usageLine(b.contributors.active, lim(b.contributors.limit))}</dd>
-        <dt className="text-muted-foreground">Connected tools</dt>
-        <dd className="font-mono text-foreground">{usageLine(b.integrations.connected.length, lim(b.integrations.limit))}</dd>
+      <p className="mb-1 text-[14px] font-semibold tracking-tight text-ink">Plan: {PLAN_NAMES[b.plan]}</p>
+      <p className="mb-2 text-[12.5px] leading-relaxed text-mute">{statusLine(b)}</p>
+      <dl className="mb-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-[12.5px]">
+        <dt className="text-mute">AI calls this month</dt>
+        <dd className="tabular-nums text-ink">{b.ai.limit === 0 ? 'Not on Free (rules only)' : usageLine(b.ai.used, lim(b.ai.limit))}</dd>
+        <dt className="text-mute">Active contributors</dt>
+        <dd className="tabular-nums text-ink">{usageLine(b.contributors.active, lim(b.contributors.limit))}</dd>
+        <dt className="text-mute">Connected tools</dt>
+        <dd className="tabular-nums text-ink">{usageLine(b.integrations.connected.length, lim(b.integrations.limit))}</dd>
       </dl>
-      {aiOut && <p className="mb-2 text-[11px] text-muted-foreground">This month’s AI allowance is used up. Triage carries on with the rule engine until the 1st.</p>}
-      {overContributors && <p className="mb-2 text-[11px] text-muted-foreground">More people are active than Free covers. Nothing stops working; Team covers everyone.</p>}
+      {aiOut && <p className="mb-2 text-[12.5px] text-mute">This month’s AI allowance is used up. Triage carries on with the rule engine until the 1st.</p>}
+      {overContributors && <p className="mb-2 text-[12.5px] text-mute">More people are active than Free covers. Nothing stops working; Team covers everyone.</p>}
 
       {isAdmin && b.plan !== 'enterprise' && (b.billingEnabled ? (
         <div className="flex flex-wrap gap-1.5">
@@ -75,9 +75,9 @@ export function BillingSettings({ isAdmin }: { isAdmin: boolean }) {
           {b.hasCustomer && <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => go('/api/billing/portal')}>Manage billing</button>}
         </div>
       ) : (
-        <p className="text-[11px] text-muted-foreground">Billing isn’t set up on this server.</p>
+        <p className="text-[12.5px] text-mute">Billing isn’t set up on this server.</p>
       ))}
-      {error && <p role="alert" className="mt-1 text-[11px] text-[var(--esc)]">{error}</p>}
+      {error && <p role="alert" className="mt-1 text-[12.5px] text-esc-accent">{error}</p>}
     </div>
   )
 }

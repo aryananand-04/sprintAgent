@@ -6,6 +6,8 @@ import { GithubIcon } from '../ui/brand-icons'
 import { Download, Sparkles, CheckCircle, AlertTriangle } from 'lucide-react'
 import { useSprintStore } from '../../store/useSprintStore'
 import type { Task, UrgencyLevel, TaskType } from '../../types'
+import { cn } from '../../lib/utils'
+import { TONE_PILL, field, fine, neutralPill, sectionTitle } from './styles'
 
 interface GHIssue {
   number: number
@@ -100,7 +102,7 @@ export function GitHubImport() {
     setDone(tasks.length)
     setImporting(false)
 
-    // AI triage for first 15 only — keeps peak load at ~15 RPM, well within Groq's 30 RPM cap.
+    // AI triage for the first 15 only, to stay well inside the provider's rate limit.
     // The remaining tasks get deterministic rule triage immediately (instant, no API).
     const AI_TRIAGE_LIMIT = 15
     tasks.forEach((t, i) => {
@@ -115,124 +117,81 @@ export function GitHubImport() {
   }
 
   return (
-    <div style={{ padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 2 }}>
-        <GithubIcon size={13} style={{ color: 'var(--foreground)' }} strokeWidth={1.5} />
-        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--foreground)' }}>Import from GitHub</span>
+    <div className="flex flex-col gap-3 p-4">
+      <div>
+        <h2 className={cn(sectionTitle, 'flex items-center gap-2')}><GithubIcon size={15} strokeWidth={1.75} /> Import from GitHub</h2>
+        <p className={cn(fine, 'mt-0.5')}>Pulls open issues from any public repo. No sign-in needed.</p>
       </div>
-      <p style={{ fontSize: 11, color: 'var(--muted-foreground)', marginTop: -8 }}>
-        Pulls open issues from any public repo. No auth needed.
-      </p>
 
-      <div style={{ display: 'flex', gap: 6 }}>
+      <div className="flex gap-2">
         <input
           value={repo}
           onChange={e => setRepo(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && handleFetch()}
           placeholder="owner/repo  or  github.com/owner/repo"
-          style={{
-            flex: 1, outline: 'none',
-            background: 'var(--card)', border: '1px solid var(--border)',
-            borderRadius: 5, padding: '6px 10px',
-            fontSize: 12, color: 'var(--foreground)', fontFamily: 'var(--font-mono), monospace',
-            transition: 'border-color 0.12s',
-          }}
-          onFocus={e => (e.currentTarget.style.borderColor = 'var(--act)')}
-          onBlur={e => (e.currentTarget.style.borderColor = 'var(--border)')}
+          aria-label="GitHub repository"
+          className={cn(field, 'flex-1 bg-paper-2')}
         />
-        <button onClick={handleFetch} disabled={fetching || !repo.trim()} className="btn btn-secondary" style={{ gap: 5, flexShrink: 0 }}>
+        <button onClick={handleFetch} disabled={fetching || !repo.trim()} className="btn btn-secondary shrink-0">
           {fetching ? (
-            <motion.div animate={{ rotate: 360 }} transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }}>
-              <Download size={11} />
-            </motion.div>
-          ) : <Download size={11} strokeWidth={1.5} />}
+            <motion.span animate={{ rotate: 360 }} transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }} className="inline-flex"><Download size={13} /></motion.span>
+          ) : <Download size={13} strokeWidth={1.75} />}
           {fetching ? 'Fetching…' : 'Fetch'}
         </button>
       </div>
 
       {error && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '7px 10px', borderRadius: 5, background: 'var(--esc-bg)', border: '1px solid var(--esc-bd)' }}>
-          <AlertTriangle size={11} style={{ color: 'var(--esc-t)', flexShrink: 0 }} strokeWidth={1.5} />
-          <span style={{ fontSize: 11, color: 'var(--esc-t)' }}>{error}</span>
+        <div className={cn('flex items-center gap-2 rounded-xl px-3 py-2', TONE_PILL.esc)}>
+          <AlertTriangle size={14} className="shrink-0" strokeWidth={1.75} />
+          <span className="text-[12.5px]">{error}</span>
         </div>
       )}
 
       <AnimatePresence>
         {issues.length > 0 && !done && (
           <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-              <div className="label">
-              {issues.length} issues shown
-              {totalCount !== null && totalCount > issues.length && (
-                <span style={{ color: 'var(--muted-foreground)', fontWeight: 400 }}>
-                  {' '}(repo has {totalCount} open — showing first {issues.length})
-                </span>
-              )}
-              {' '}— {selected.size} selected
-            </div>
-              <button
-                onClick={() => setSelected(selected.size === issues.length ? new Set() : new Set(issues.map(i => i.number)))}
-                style={{ fontSize: 10, color: 'var(--act)', background: 'transparent', border: 'none', cursor: 'pointer', fontFamily: 'var(--font-sans), sans-serif', fontWeight: 600 }}
-              >
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <div className="text-[12.5px] text-mute">
+                <span className="font-semibold text-ink">{issues.length} issues</span>
+                {totalCount !== null && totalCount > issues.length && <> (repo has {totalCount} open, showing the first {issues.length})</>}
+                {' '}· {selected.size} selected
+              </div>
+              <button onClick={() => setSelected(selected.size === issues.length ? new Set() : new Set(issues.map(i => i.number)))}
+                className="text-[12.5px] font-medium text-agent-accent hover:underline">
                 {selected.size === issues.length ? 'Deselect all' : 'Select all'}
               </button>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4, maxHeight: 240, overflowY: 'auto', marginBottom: 10 }}>
+            <div className="mb-3 flex max-h-60 flex-col gap-1 overflow-y-auto">
               {issues.map(issue => {
                 const isSelected = selected.has(issue.number)
                 const labels = issue.labels.map(l => l.name)
                 return (
-                  <div
-                    key={issue.number}
-                    onClick={() => {
-                      const next = new Set(selected)
-                      if (isSelected) next.delete(issue.number)
-                      else next.add(issue.number)
-                      setSelected(next)
-                    }}
-                    style={{
-                      display: 'flex', alignItems: 'flex-start', gap: 8, padding: '7px 10px',
-                      borderRadius: 5, cursor: 'pointer',
-                      background: isSelected ? 'var(--act-bg)' : 'var(--muted)',
-                      border: `1px solid ${isSelected ? 'var(--act-bd)' : 'var(--border)'}`,
-                      transition: 'background 0.1s, border-color 0.1s',
-                    }}
-                  >
-                    <div style={{
-                      width: 14, height: 14, borderRadius: 3, flexShrink: 0, marginTop: 1,
-                      background: isSelected ? 'var(--act)' : 'transparent',
-                      border: `1.5px solid ${isSelected ? 'var(--act)' : 'var(--muted-foreground)'}`,
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    }}>
-                      {isSelected && <span style={{ color: '#fff', fontSize: 9, lineHeight: 1 }}>✓</span>}
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ fontSize: 11, fontWeight: 500, color: 'var(--foreground)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', margin: 0 }}>
-                        #{issue.number} {issue.title}
-                      </p>
+                  <label key={issue.number}
+                    className={cn('flex cursor-pointer items-start gap-2.5 rounded-xl px-3 py-2 ring-1 ring-inset transition-colors',
+                      isSelected ? 'bg-agent-tint ring-agent-accent/25' : 'bg-paper-2 ring-line-soft hover:bg-paper-3')}>
+                    <input type="checkbox" checked={isSelected} className="mt-0.5 accent-[var(--agent-accent)]"
+                      onChange={() => {
+                        const next = new Set(selected)
+                        if (isSelected) next.delete(issue.number)
+                        else next.add(issue.number)
+                        setSelected(next)
+                      }} />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13px] font-medium text-ink">#{issue.number} {issue.title}</p>
                       {labels.length > 0 && (
-                        <div style={{ display: 'flex', gap: 3, flexWrap: 'wrap', marginTop: 3 }}>
-                          {labels.slice(0, 3).map(l => (
-                            <span key={l} style={{ fontSize: 9, padding: '1px 5px', borderRadius: 3, background: 'var(--muted)', border: '1px solid var(--border)', color: 'var(--muted-foreground)', fontWeight: 500 }}>
-                              {l}
-                            </span>
-                          ))}
+                        <div className="mt-1 flex flex-wrap gap-1">
+                          {labels.slice(0, 3).map(l => <span key={l} className={neutralPill}>{l}</span>)}
                         </div>
                       )}
                     </div>
-                  </div>
+                  </label>
                 )
               })}
             </div>
 
-            <button
-              onClick={handleImport}
-              disabled={!selected.size || importing}
-              className="btn btn-primary"
-              style={{ width: '100%', justifyContent: 'center', gap: 6 }}
-            >
-              <Sparkles size={11} />
+            <button onClick={handleImport} disabled={!selected.size || importing} className="btn btn-primary w-full">
+              <Sparkles size={13} />
               {importing ? 'Importing…' : `Import ${selected.size} issues + AI triage`}
             </button>
           </motion.div>
@@ -240,12 +199,10 @@ export function GitHubImport() {
       </AnimatePresence>
 
       {done > 0 && (
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-          style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '8px 11px', borderRadius: 5, background: 'rgba(22,163,74,0.08)', border: '1px solid rgba(22,163,74,0.20)' }}
-        >
-          <CheckCircle size={12} style={{ color: 'var(--ok)', flexShrink: 0 }} strokeWidth={1.5} />
-          <span style={{ fontSize: 11, color: 'var(--foreground)' }}>
-            <strong>{done} issues</strong> imported. AI triaging all {done} — check Sprint Board.
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className={cn('flex items-center gap-2 rounded-xl px-3 py-2.5', TONE_PILL.act)}>
+          <CheckCircle size={14} className="shrink-0" strokeWidth={1.75} />
+          <span className="text-[12.5px] text-ink">
+            <strong>{done} issues</strong> imported. The agent is triaging them now; check the Sprint Board.
           </span>
         </motion.div>
       )}

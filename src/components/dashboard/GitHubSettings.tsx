@@ -21,21 +21,21 @@ export function GitHubSettings({ isAdmin }: { isAdmin: boolean }) {
 
   return (
     <div>
-      <p className="mb-1 flex items-center gap-1.5 text-xs font-bold text-foreground"><GithubIcon size={13} /> GitHub</p>
-      <p className="mb-2 text-[11px] leading-relaxed text-muted-foreground">
+      <p className="mb-1 flex items-center gap-1.5 text-[14px] font-semibold tracking-tight text-ink"><GithubIcon size={13} /> GitHub</p>
+      <p className="mb-2 text-[12.5px] leading-relaxed text-mute">
         Imports open issues from the repos you choose, keeps them in sync, and triages new ones as they arrive. Private repos included.
       </p>
       {status?.installations.length ? (
-        <ul className="mb-2 flex flex-col gap-1 text-[11px]">
+        <ul className="mb-2 flex flex-col gap-1 text-[12.5px]">
           {status.installations.map((i) => (
-            <li key={i.account_login} className="font-mono text-foreground">Connected: {i.account_login}</li>
+            <li key={i.account_login} className="tabular-nums text-ink">Connected: {i.account_login}</li>
           ))}
         </ul>
       ) : status && !status.configured ? (
-        <p className="mb-2 text-[11px] text-muted-foreground">The GitHub App isn’t set up on this server yet.</p>
+        <p className="mb-2 text-[12.5px] text-mute">The GitHub App isn’t set up on this server yet.</p>
       ) : null}
       {status?.installations.length ? (
-        <label className="mb-2 flex items-start gap-2 text-[11px] leading-relaxed text-foreground">
+        <label className="mb-2 flex items-start gap-2 text-[12.5px] leading-relaxed text-ink">
           <input type="checkbox" className="mt-0.5" disabled={!isAdmin || saving}
             checked={status.installations.every((i) => i.write_back)} onChange={(e) => toggle(e.target.checked)} />
           <span>

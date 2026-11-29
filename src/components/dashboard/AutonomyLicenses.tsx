@@ -11,10 +11,10 @@ import {
 } from '../../logic/earnedAutonomy'
 
 const LEVEL_TONE: Record<Level, string> = {
-  0: 'text-[var(--t3)] bg-[var(--s2)]',
-  1: 'text-[var(--ask-t)] bg-[var(--ask-bg)]',
-  2: 'text-[var(--act-t)] bg-[var(--act-bg)]',
-  3: 'text-[var(--act-t)] bg-[var(--act-bg)] font-bold',
+  0: 'text-ink-2 bg-paper-2',
+  1: 'text-ask-accent bg-ask-tint',
+  2: 'text-act-accent bg-act-tint',
+  3: 'text-paper bg-act-accent',
 }
 
 const fallback = (taskType: TaskType, action: LicensedAction): AutonomyLicenseView => ({
@@ -45,18 +45,18 @@ function TrustLedger() {
       : { text: `The chain doesn’t match after decision ${r.checked - 1}. Something was changed after it was written; export the log and contact support.`, bad: true })
   }
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
-      <span className="font-semibold text-[var(--t1)]">Decision log</span>
-      <button type="button" className="btn btn-secondary !px-2 !py-0.5 !text-[10px]" onClick={verify} disabled={state.busy}>Verify</button>
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[13px]">
+      <span className="font-semibold text-ink">Decision log</span>
+      <button type="button" className="btn btn-secondary !h-8 !text-[12.5px]" onClick={verify} disabled={state.busy}>Verify</button>
       {canExport ? (
         <>
-          <a className="underline underline-offset-2 text-[var(--t2)]" href="/api/audit/export?format=csv">Export CSV</a>
-          <a className="underline underline-offset-2 text-[var(--t2)]" href="/api/audit/export?format=json">JSON</a>
+          <a className="font-medium text-agent-accent underline underline-offset-2" href="/api/audit/export?format=csv">Export CSV</a>
+          <a className="font-medium text-agent-accent underline underline-offset-2" href="/api/audit/export?format=json">JSON</a>
         </>
       ) : (
-        <span className="text-[var(--t3)]">Export (CSV, JSON) is on {PLAN_NAMES[planWith('auditExport')]}.</span>
+        <span className="text-mute">Export (CSV, JSON) is on {PLAN_NAMES[planWith('auditExport')]}.</span>
       )}
-      <span role="status" className={state.bad ? 'text-[var(--esc)]' : 'text-[var(--t3)]'}>{state.text ?? ''}</span>
+      <span role="status" className={state.bad ? 'text-esc-accent' : 'text-mute'}>{state.text ?? ''}</span>
     </div>
   )
 }
@@ -103,61 +103,61 @@ export function AutonomyLicenses() {
   return (
     <section aria-labelledby="licences-heading" className="flex flex-col gap-3">
       <div>
-        <h2 id="licences-heading" className="text-[13px] font-bold tracking-tight text-[var(--t1)]">Licences</h2>
-        <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--t3)]">
+        <h2 id="licences-heading" className="font-display text-[18px] font-medium tracking-tight text-ink">Licences</h2>
+        <p className="mt-1 max-w-3xl text-[12.5px] leading-relaxed text-mute">
           What the agent may do on its own, per kind of work. It starts by suggesting; each suggestion a person accepts or overrides is evidence. {LEVEL_NAMES[2]} needs {PROMOTION[2].minN}+ decisions with at least {PROMOTION[2].minLower * 100}% agreement at 95% confidence; {LEVEL_NAMES[3]} needs {PROMOTION[3].minN}+ at {PROMOTION[3].minLower * 100}%. Levels come down when recent decisions stop agreeing, and admins can set a lower ceiling at any time.
         </p>
       </div>
 
       {isAdmin && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--t2)]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-ink-2">
           <label className="flex items-center gap-1.5">
-            <span className="font-semibold text-[var(--t1)]">Ceiling for all work</span>
-            <select className="rounded border border-[var(--b1)] bg-[var(--s1)] px-1 py-0.5 text-[11px] text-[var(--t1)]"
+            <span className="font-semibold text-ink">Ceiling for all work</span>
+            <select className="h-8 rounded-lg bg-paper px-2 text-[12.5px] text-ink ring-1 ring-inset ring-line outline-none focus:ring-2 focus:ring-agent-accent"
               value={uniform ? allCap : ''} disabled={saving === 'all'}
               onChange={(e) => setCap(Number(e.target.value) as Level)}>
               {!uniform && <option value="" disabled>Mixed</option>}
               {([0, 1, 2, 3] as Level[]).map((lv) => <option key={lv} value={lv}>L{lv} {LEVEL_NAMES[lv]}</option>)}
             </select>
           </label>
-          <span className="text-[var(--t3)]">
+          <span className="text-mute">
             {perType ? 'Or set one per kind of work below.' : `Restraining the agent is on every plan. A ceiling per kind of work is on ${PLAN_NAMES[planWith('perTypePolicy')]}.`}
           </span>
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-md border border-[var(--b1)]">
-        <table className="w-full min-w-[560px] border-collapse text-left text-[11px]">
+      <div className="overflow-x-auto rounded-xl bg-paper shadow-soft ring-1 ring-line-soft">
+        <table className="w-full min-w-[560px] border-collapse text-left text-[13px]">
           <thead>
-            <tr className="border-b border-[var(--b1)] text-[10px] uppercase tracking-wider text-[var(--t3)]">
-              <th scope="col" className="px-3 py-2 font-semibold">Work</th>
+            <tr className="border-b border-line-soft text-[12px] text-mute">
+              <th scope="col" className="px-4 py-2.5 font-medium">Work</th>
               {(Object.keys(ACTIONS) as LicensedAction[]).map((a) => (
-                <th key={a} scope="col" className="px-3 py-2 font-semibold">{ACTIONS[a].label}</th>
+                <th key={a} scope="col" className="px-4 py-2.5 font-medium">{ACTIONS[a].label}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {TASK_TYPES.map((t) => (
-              <tr key={t} className="border-b border-[var(--b0)] last:border-0 align-top">
-                <th scope="row" className="px-3 py-2.5 font-semibold capitalize text-[var(--t1)]">{t}</th>
+              <tr key={t} className="border-b border-line-soft last:border-0 align-top">
+                <th scope="row" className="px-4 py-3 font-semibold capitalize text-ink">{t}</th>
                 {(Object.keys(ACTIONS) as LicensedAction[]).map((a) => {
                   const l = get(t, a)
                   const effective = Math.min(l.earned, l.cap) as Level
                   const key = `${t}:${a}`
                   return (
-                    <td key={a} className="px-3 py-2.5">
+                    <td key={a} className="px-4 py-3">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className={`rounded px-1.5 py-0.5 text-[10px] ${LEVEL_TONE[effective]}`}>L{effective} {LEVEL_NAMES[effective]}</span>
-                        {l.cap < l.earned && <span className="text-[10px] text-[var(--t3)]">earned L{l.earned}, capped</span>}
+                        <span className={`rounded-full px-2.5 py-1 text-[11.5px] font-semibold ${LEVEL_TONE[effective]}`}>L{effective} {LEVEL_NAMES[effective]}</span>
+                        {l.cap < l.earned && <span className="text-[12px] text-mute">earned L{l.earned}, capped</span>}
                       </div>
-                      <p className="mt-1 font-mono text-[10px] text-[var(--t2)]">
+                      <p className="mt-1.5 text-[12.5px] tabular-nums text-ink-2">
                         {l.n ? `${l.agree}/${l.n} agreed · ≥${Math.round(l.lowerBound * 100)}%` : 'no decisions yet'}
                       </p>
-                      {nextStep(l) && <p className="mt-0.5 text-[10px] leading-snug text-[var(--t3)]">{nextStep(l)}</p>}
+                      {nextStep(l) && <p className="mt-0.5 text-[12px] leading-snug text-mute">{nextStep(l)}</p>}
                       {isAdmin && perType && (
-                        <label className="mt-1 flex items-center gap-1 text-[10px] text-[var(--t3)]">
+                        <label className="mt-2 flex items-center gap-1.5 text-[12px] text-mute">
                           Ceiling
-                          <select className="rounded border border-[var(--b1)] bg-[var(--s1)] px-1 py-0.5 text-[10px] text-[var(--t1)]"
+                          <select className="h-7 rounded-lg bg-paper px-1.5 text-[12px] text-ink ring-1 ring-inset ring-line outline-none focus:ring-2 focus:ring-agent-accent"
                             value={l.cap} disabled={saving === key}
                             aria-label={`Ceiling for ${t} ${ACTIONS[a].label.toLowerCase()}`}
                             onChange={(e) => setCap(Number(e.target.value) as Level, l)}>
@@ -173,7 +173,7 @@ export function AutonomyLicenses() {
           </tbody>
         </table>
       </div>
-      {error && <p role="alert" className="text-[11px] text-[var(--esc)]">{error}</p>}
+      {error && <p role="alert" className="text-[12.5px] text-esc-accent">{error}</p>}
       <TrustLedger />
     </section>
   )

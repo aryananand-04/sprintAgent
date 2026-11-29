@@ -7,7 +7,7 @@ test('the standup is written from what happened: yesterday, today, blocked', asy
   await skipTour(context)
   await loginAs(page, 'viewer')
   await page.getByRole('button', { name: 'Briefings' }).first().click()
-  await page.getByRole('button', { name: /Standup/ }).first().click()
+  await page.getByRole('tab', { name: /Standup/ }).click()
   await expect(page.getByText('(written from what happened, so nobody has to)')).toBeVisible()
   await expect(page.getByText(/Yesterday: (Started|Finished) /).first()).toBeVisible()
   await expect(page.getByText(/^\s*Today: /).first()).toBeVisible()

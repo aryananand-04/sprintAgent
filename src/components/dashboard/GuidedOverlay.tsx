@@ -10,122 +10,121 @@ import {
   TrendingUp, CheckCircle, Wand2,
 } from 'lucide-react'
 import { SlackIcon } from '../ui/brand-icons'
-import { withAlpha } from '../../lib/utils'
+import { cn } from '../../lib/utils'
+import { Logo } from '../marketing/primitives'
+import { TONE_PILL, TONE_SOLID, TONE_SURFACE, TONE_TEXT, ghostButton, pill, type Tone } from './styles'
 import { useSprintStore, type View } from '../../store/useSprintStore'
 import { useTour } from '../../hooks/useTour'
 
 const SESSION_KEY = 'libra-guide-v2'
 
-/* ── Slide definitions ─────────────────────────────── */
-const SLIDES = [
+/* ── Slide definitions (every claim here must be true of the product) ─────── */
+type Slide = {
+  id: string
+  tag: string | null
+  headline: string
+  sub: string | null
+  features: { icon: React.ElementType; text: string }[] | null
+  steps?: { num: string; icon: React.ElementType; tone: Tone; title: string; desc: string }[]
+  stat: { value: string; label: string } | null
+  cta: { label: string; view: string } | null
+  tone: Tone
+}
+
+const SLIDES: Slide[] = [
   {
-    id: 'intro',
-    tag: null,
-    headline: 'An AI that runs your sprint.',
-    sub: 'Sprint Agent is not a dashboard. It is an autonomous operator — it triages tasks the moment they arrive, assigns them to the right engineer, monitors capacity, resolves blockers, and escalates only when it genuinely cannot proceed without you.',
-    features: null,
-    stat: { value: '0', label: 'button clicks to triage a task' },
-    cta: null,
-    accentColor: 'var(--act)',
+    id: 'intro', tag: null, tone: 'agent',
+    headline: 'Your sprint, run by an agent you can audit.',
+    sub: 'Sprint Agent triages work the moment it arrives, assigns what’s clear, asks one good question when a ticket is vague, and hands anything risky to a person, with its reasoning written down every time.',
+    features: null, stat: null, cta: null,
   },
   {
-    id: 'autonomous',
-    tag: 'Core Loop',
-    headline: 'Intake → Triage → Assign. Automatically.',
-    sub: 'Submit a request in plain English. The agent triages it with AI reasoning, scores it 0–100, decides ACT / ASK / ESCALATE, and assigns it to the best-fit engineer — all before you finish typing your next message.',
+    id: 'autonomous', tag: 'Core loop', tone: 'act',
+    headline: 'Intake, triage, assign. Without a meeting.',
+    sub: 'Describe a request in plain English, or let it arrive from GitHub, Linear, Jira or Slack. The agent scores it, decides Act, Ask or Escalate, and picks the best-fit person by skills and current load.',
     features: [
-      { icon: Zap,           text: 'Auto-triages every task on creation — no button click' },
-      { icon: Brain,         text: 'Groq-powered reasoning with specific ASK questions' },
-      { icon: Users,         text: 'Assigns based on skills × current load × sprint goal fit' },
+      { icon: Zap,   text: 'Triaged on arrival, no button to press' },
+      { icon: Brain, text: 'Readable rules first; AI can only make a call more cautious' },
+      { icon: Users, text: 'Assignment weighs skills, load and the sprint goal' },
     ],
-    stat: { value: '<3s', label: 'from "submit" to assigned task' },
-    cta: { label: 'Try it → Intake', view: 'intake' },
-    accentColor: 'var(--act)',
+    stat: null, cta: { label: 'Try it in Intake', view: 'intake' },
   },
   {
-    id: 'decisions',
-    tag: 'Decision System',
-    headline: 'ACT. ASK. ESCALATE.',
-    sub: 'Every task gets exactly one verdict. ACT when the agent can safely proceed. ASK when it needs one specific answer before acting. ESCALATE when the decision carries risk or authority the agent doesn\'t have. The boundary is explicit and auditable.',
+    id: 'decisions', tag: 'Decisions', tone: 'ask',
+    headline: 'Act. Ask. Escalate.',
+    sub: 'Every task gets exactly one verdict. Act when the agent can safely proceed. Ask when it needs one specific answer. Escalate when the decision carries risk or authority the agent doesn\'t have.',
     features: [
-      { icon: CheckCircle,  text: 'ACT: clarity ≥ 3, risk manageable, reversible outcome' },
-      { icon: MessageCircle,text: 'ASK: generates a specific, answerable blocking question' },
-      { icon: ShieldAlert,  text: 'ESCALATE: PII risk, scope conflict, irreversible action' },
+      { icon: CheckCircle,   text: 'Act: clear, manageable risk, reversible' },
+      { icon: MessageCircle, text: 'Ask: one specific question the requester can answer in a line' },
+      { icon: ShieldAlert,   text: 'Escalate: scope conflicts, compliance, anything irreversible' },
     ],
-    stat: { value: '3', label: 'possible verdicts, always explicit' },
-    cta: { label: 'See decisions → Triage Queue', view: 'triage' },
-    accentColor: 'var(--ask-t)',
+    stat: { value: '3', label: 'possible verdicts, always explained' }, cta: { label: 'See the Triage Queue', view: 'triage' },
   },
   {
-    id: 'loop',
-    tag: 'Autonomous Loop',
-    headline: 'The agent monitors. You don\'t have to.',
-    sub: 'Every 60 seconds the agent checks capacity, blocked tasks, velocity, and unresolved escalations. When Dev Mehta hits 90% load, it reassigns his lowest-priority task autonomously. When a task is blocked 2+ hours, it re-assigns the dependency — not just alerts.',
+    id: 'earned', tag: 'Earned autonomy', tone: 'agent',
+    headline: 'It starts by suggesting. It earns the right to act.',
+    sub: 'For each kind of work, the agent first only suggests who should take it. Every suggestion you accept or override is evidence. It acts on its own only when the evidence clears a published bar, and loses that when recent calls stop agreeing.',
     features: [
-      { icon: Users,        text: 'Rebalances overloaded engineers by actually reassigning tasks' },
-      { icon: GitBranch,    text: 'Resolves blocked tasks by moving dependency owners' },
-      { icon: TrendingUp,   text: 'Flags velocity deficit and recommends de-scoping' },
+      { icon: Target,     text: 'Licences per kind of work: Suggest, Act with undo, Act' },
+      { icon: TrendingUp, text: 'Promoted on 95% confidence, demoted on recent drift' },
+      { icon: Activity,   text: 'Every decision in a hash-chained log you can verify' },
     ],
-    stat: { value: '60s', label: 'monitoring interval, no server needed' },
-    cta: { label: 'Watch it → Agent Feed', view: 'sprint' },
-    accentColor: 'var(--ok)',
+    stat: null, cta: { label: 'See the licences', view: 'autonomy' },
   },
   {
-    id: 'intelligence',
-    tag: 'Sprint Intelligence',
-    headline: 'Backlog from a brief. Real issues from GitHub.',
-    sub: 'Describe what you want to ship in one paragraph — the agent generates a full prioritized backlog with assignments. Or paste any GitHub repo URL and it pulls real open issues, triages them all, and assigns them. Your sprint is populated before your standup ends.',
+    id: 'loop', tag: 'Always on', tone: 'act',
+    headline: 'The agent keeps watch, so you don’t have to.',
+    sub: 'Every few minutes, on the server, the agent checks load, blocked work, pace and open escalations. When someone is overloaded it moves their smallest task to someone with room, if its licence allows; otherwise it suggests the move.',
     features: [
-      { icon: Wand2,        text: 'Sprint Planner: natural language → full prioritized backlog' },
-      { icon: GitBranch,    text: 'GitHub import: real issues, auto-triaged, auto-assigned' },
-      { icon: Target,       text: 'Goal alignment: flags tasks that don\'t serve the sprint goal' },
+      { icon: Users,      text: 'Rebalances load within its licence' },
+      { icon: GitBranch,  text: 'Chases blocked work and nudges stale escalations' },
+      { icon: TrendingUp, text: 'Warns when the sprint falls behind pace' },
     ],
-    stat: { value: '1', label: 'sentence to generate an entire sprint backlog' },
-    cta: { label: 'Generate a backlog → Sprint Planner', view: 'planner' },
-    accentColor: 'var(--act)',
+    stat: null, cta: { label: 'Watch the agent feed', view: 'sprint' },
   },
   {
-    id: 'comms',
-    tag: 'Communication',
-    headline: 'The agent reaches your team. You don\'t have to relay.',
-    sub: 'Escalations post to Slack the moment they happen — not after you notice them. The standup digest writes and posts itself at 9am. Briefings are generated by role so the PM, team, and manager each see exactly what matters to them.',
+    id: 'intelligence', tag: 'Planning', tone: 'agent',
+    headline: 'A backlog from a brief. Real issues from GitHub.',
+    sub: 'Describe what you want to ship and the agent drafts a prioritized backlog for you to review. Or connect a repo and its open issues are imported, triaged and kept in sync.',
     features: [
-      { icon: SlackIcon,        text: 'Escalations → Slack instantly, with task + recommendation' },
-      { icon: BarChart2,    text: 'Role-based briefings: Team / PM / Manager / Standup' },
-      { icon: Zap,          text: 'Daily standup auto-posts at 9am on first app open' },
+      { icon: Wand2,     text: 'Sprint Planner: a paragraph in, a reviewed backlog out' },
+      { icon: GitBranch, text: 'GitHub, Linear and Jira: imported, triaged, kept in sync' },
+      { icon: Target,    text: 'Goal fit: flags work that doesn’t serve the sprint goal' },
     ],
-    stat: { value: '0', label: 'manual standup updates needed' },
-    cta: { label: 'See briefings', view: 'briefings' },
-    accentColor: '#4A154B',
+    stat: null, cta: { label: 'Open the Sprint Planner', view: 'planner' },
   },
   {
-    id: 'analytics',
-    tag: 'Analytics & Audit',
-    headline: 'Every decision is visible. Nothing is a black box.',
-    sub: 'The live feed logs every agent action with reasoning in plain English. The burndown shows you whether you\'re behind pace. Velocity trends across past sprints. And the Team Report shows, sprint by sprint, how the agent\'s calls held up against what actually happened.',
+    id: 'comms', tag: 'Communication', tone: 'ask',
+    headline: 'Nobody writes a status update.',
+    sub: 'At 9am the agent posts a standup written from what actually happened: each person’s yesterday, today and blockers. Escalations reach Slack with a Resolve button, and briefings are written for each role.',
     features: [
-      { icon: Activity,     text: 'Live decision log — every action narrated in first person' },
-      { icon: TrendingUp,   text: 'Burndown + velocity trend across 3 archived sprints' },
-      { icon: Users,        text: 'Team utilization, and how the agent’s calls held up across sprints' },
+      { icon: SlackIcon, text: 'Escalations and ASK questions answered right in Slack' },
+      { icon: BarChart2, text: 'Briefings for the team, the PM and the manager' },
+      { icon: Zap,       text: 'A daily standup, written for you' },
     ],
-    stat: { value: '85%', label: 'ACT decision accuracy (calibrated from past sprints)' },
-    cta: { label: 'See the data → Sprint Review', view: 'review' },
-    accentColor: 'var(--warn)',
+    stat: null, cta: { label: 'See the briefings', view: 'briefings' },
   },
   {
-    id: 'start',
-    tag: 'Get started',
-    headline: 'Three things to try in the next 5 minutes.',
-    sub: null,
-    features: null,
+    id: 'analytics', tag: 'Accountability', tone: 'esc',
+    headline: 'Every decision is on the record.',
+    sub: 'The feed narrates each action with its reason. Sprint Review shows burndown, velocity and a retrospective, and the Team Report shows how the agent’s calls held up, measured from what happened next rather than from the agent’s own opinion.',
+    features: [
+      { icon: Activity,   text: 'A live, reasoned log of every agent action' },
+      { icon: TrendingUp, text: 'Burndown, velocity and a written retrospective' },
+      { icon: Users,      text: 'Calibration: how often its calls held up, sprint by sprint' },
+    ],
+    stat: null, cta: { label: 'Open Sprint Review', view: 'review' },
+  },
+  {
+    id: 'start', tag: 'Get started', tone: 'agent',
+    headline: 'Three things to try in the next five minutes.',
+    sub: null, features: null,
     steps: [
-      { num: '01', icon: Inbox,      color: 'var(--act)',  title: 'Submit a request to Intake', desc: 'Try: "Salesforce connector returning stale data on pipeline records." Watch the agent triage + assign without you doing anything else.' },
-      { num: '02', icon: ShieldAlert, color: 'var(--crit)', title: 'Resolve an escalation', desc: 'Open Escalations. Two items need your call. Approve one — the agent re-triages automatically and resumes.' },
-      { num: '03', icon: Wand2,      color: 'var(--ok)',   title: 'Generate a sprint backlog', desc: 'Open Sprint Planner. Paste a product brief. Get a full prioritized backlog with assignments in 5 seconds.' },
+      { num: '01', icon: Inbox,       tone: 'act',   title: 'File a request in Intake', desc: 'Try: “Salesforce connector returning stale data on pipeline records.” Watch the agent triage and assign it.' },
+      { num: '02', icon: ShieldAlert, tone: 'esc',   title: 'Resolve an escalation', desc: 'Two items need your call. Resolve one and the agent picks the work back up.' },
+      { num: '03', icon: Wand2,       tone: 'agent', title: 'Draft a backlog', desc: 'Open the Sprint Planner, paste a product brief and review what comes back.' },
     ],
-    stat: null,
-    cta: { label: 'Open Intake and start', view: 'intake' },
-    accentColor: 'var(--act)',
+    stat: null, cta: { label: 'Open Intake and start', view: 'intake' },
   },
 ]
 
@@ -189,137 +188,66 @@ export function GuidedOverlay() {
     <AnimatePresence>
       {visible && (
         <>
-          {/* Backdrop */}
-          <motion.div
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            onClick={() => dismiss()}
-            style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.60)', zIndex: 10000, backdropFilter: 'none' }}
-          />
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            onClick={() => dismiss()} className="fixed inset-0 z-[10000] bg-ink/40 backdrop-blur-[3px]" />
 
-          {/* Modal — outer div owns position/size; motion.div owns animation only */}
-          <div style={{
-            position: 'fixed', top: '50%', left: '50%',
-            transform: 'translate(-50%, -50%)',
-            zIndex: 10001,
-            width: 'min(580px, calc(100vw - 32px))',
-            maxHeight: 'calc(100vh - 40px)',
-            display: 'flex', flexDirection: 'column',
-            borderRadius: 14, overflow: 'hidden',
-            boxShadow: '0 32px 80px rgba(0,0,0,0.30)',
-          }}>
+          {/* Outer div owns position/size; motion.div owns animation only */}
+          <div className="fixed left-1/2 top-1/2 z-[10001] flex max-h-[calc(100vh-40px)] w-[min(600px,calc(100vw-32px))] -translate-x-1/2 -translate-y-1/2 flex-col">
           <motion.div
-            initial={{ opacity: 0, scale: 0.93 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
+            initial={{ opacity: 0, scale: 0.93 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
             transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-            style={{
-              background: 'var(--card)', border: '1px solid var(--border)',
-              borderRadius: 14,
-              display: 'flex', flexDirection: 'column',
-              flex: 1, minHeight: 0, overflow: 'hidden',
-            }}
+            role="dialog" aria-modal="true" aria-label="Welcome to Sprint Agent"
+            className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[1.75rem] bg-paper shadow-lift ring-1 ring-line"
           >
-            {/* Progress bar */}
-            <div style={{ height: 2, background: 'var(--muted)' }}>
-              <motion.div
-                style={{ height: '100%', background: slide.accentColor }}
-                animate={{ width: `${((page + 1) / SLIDES.length) * 100}%` }}
-                transition={{ duration: 0.4, ease: 'easeOut' }}
-              />
+            <div className="h-1 bg-paper-3">
+              <motion.div className={cn('h-full', TONE_SOLID[slide.tone])}
+                animate={{ width: `${((page + 1) / SLIDES.length) * 100}%` }} transition={{ duration: 0.4, ease: 'easeOut' }} />
             </div>
 
-            {/* Header */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 20px', borderBottom: '1px solid var(--border)' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div style={{ width: 20, height: 20, borderRadius: 4, background: 'var(--act)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                  <Zap size={10} color="#fff" strokeWidth={2.5} />
-                </div>
-                <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--foreground)', letterSpacing: '-0.015em' }}>Sprint Agent</span>
-                {slide.tag && (
-                  <span style={{ fontSize: 10, fontWeight: 700, padding: '1px 7px', borderRadius: 10, background: 'var(--muted)', border: '1px solid var(--border)', color: 'var(--muted-foreground)', letterSpacing: '0.03em' }}>
-                    {slide.tag}
-                  </span>
-                )}
+            <div className="flex items-center justify-between px-6 pb-2 pt-5">
+              <div className="flex items-center gap-2.5">
+                <Logo className="text-[15px]" />
+                {slide.tag && <span className={cn(pill, 'font-semibold', TONE_PILL[slide.tone])}>{slide.tag}</span>}
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <span style={{ fontSize: 10, color: 'var(--muted-foreground)', fontFamily: 'var(--font-mono), monospace' }}>
-                  {page + 1} / {SLIDES.length}
-                </span>
-                <button onClick={() => dismiss()} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--muted-foreground)', display: 'flex', padding: 4, borderRadius: 4, transition: 'color 0.1s' }}
-                  onMouseEnter={e => (e.currentTarget.style.color = 'var(--foreground)')}
-                  onMouseLeave={e => (e.currentTarget.style.color = 'var(--muted-foreground)')}
-                >
-                  <X size={14} strokeWidth={1.5} />
-                </button>
+              <div className="flex items-center gap-2">
+                <span className="text-[12px] tabular-nums text-mute">{page + 1} / {SLIDES.length}</span>
+                <button onClick={() => dismiss()} aria-label="Close welcome" className={ghostButton}><X size={15} strokeWidth={1.75} /></button>
               </div>
             </div>
 
-            {/* Slide content */}
-            <div style={{ flex: 1, overflowY: 'auto', position: 'relative', minHeight: 0 }}>
+            <div className="relative min-h-0 flex-1 overflow-y-auto">
               <AnimatePresence mode="wait" custom={direction}>
-                <motion.div
-                  key={page}
-                  custom={direction}
-                  variants={slideVariants}
-                  initial="enter"
-                  animate="center"
-                  exit="exit"
-                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                  style={{ padding: '24px 24px 20px' }}
-                >
-                  {/* Headline */}
-                  <h2 style={{ fontSize: 20, fontWeight: 800, color: 'var(--foreground)', letterSpacing: '-0.025em', lineHeight: 1.25, marginBottom: 10 }}>
-                    {slide.headline}
-                  </h2>
+                <motion.div key={page} custom={direction} variants={slideVariants} initial="enter" animate="center" exit="exit"
+                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }} className="px-6 pb-5 pt-3">
+                  <h2 className="mb-3 font-display text-[30px] font-medium leading-[1.08] tracking-[-0.03em] text-ink">{slide.headline}</h2>
+                  {slide.sub && <p className="mb-5 max-w-[500px] text-[14px] leading-relaxed text-ink-2">{slide.sub}</p>}
 
-                  {/* Sub */}
-                  {slide.sub && (
-                    <p style={{ fontSize: 12, color: 'var(--muted-foreground)', lineHeight: 1.7, marginBottom: 18, maxWidth: 480 }}>
-                      {slide.sub}
-                    </p>
-                  )}
-
-                  {/* Features list */}
                   {slide.features && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 18 }}>
+                    <div className="mb-5 flex flex-col gap-2">
                       {slide.features.map((f, i) => {
                         const Icon = f.icon
                         return (
-                          <motion.div key={i}
-                            initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: i * 0.08 }}
-                            style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '9px 12px', borderRadius: 7, background: 'var(--muted)', border: '1px solid var(--border)' }}
-                          >
-                            <div style={{ width: 24, height: 24, borderRadius: 5, background: 'var(--card)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-                              <Icon size={12} style={{ color: slide.accentColor }} strokeWidth={1.5} />
-                            </div>
-                            <span style={{ fontSize: 12, color: 'var(--foreground)', fontWeight: 500 }}>{f.text}</span>
+                          <motion.div key={i} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.08 }}
+                            className="flex items-center gap-3 rounded-xl bg-paper-2 px-3.5 py-2.5">
+                            <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg', TONE_PILL[slide.tone])}><Icon size={15} strokeWidth={1.75} /></span>
+                            <span className="text-[13.5px] font-medium text-ink">{f.text}</span>
                           </motion.div>
                         )
                       })}
                     </div>
                   )}
 
-                  {/* Steps (last slide) */}
                   {slide.steps && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 9, marginBottom: 8 }}>
-                      {slide.steps.map((s, i) => {
-                        const Icon = s.icon
+                    <div className="mb-2 flex flex-col gap-2">
+                      {slide.steps.map((st, i) => {
+                        const Icon = st.icon
                         return (
-                          <motion.div key={i}
-                            initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: i * 0.1 }}
-                            style={{ display: 'flex', gap: 12, padding: '11px 13px', borderRadius: 8, background: 'var(--muted)', border: '1px solid var(--border)' }}
-                          >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexShrink: 0 }}>
-                              <span style={{ fontSize: 9, fontWeight: 900, color: s.color, fontFamily: 'var(--font-mono), monospace', letterSpacing: '0.06em', width: 18 }}>{s.num}</span>
-                              <div style={{ width: 26, height: 26, borderRadius: 6, background: 'var(--card)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                                <Icon size={13} style={{ color: s.color }} strokeWidth={1.5} />
-                              </div>
-                            </div>
+                          <motion.div key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
+                            className={cn('flex gap-3 rounded-2xl px-4 py-3.5', TONE_SURFACE[st.tone])}>
+                            <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-paper/70', TONE_TEXT[st.tone])}><Icon size={15} strokeWidth={1.75} /></span>
                             <div>
-                              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--foreground)', letterSpacing: '-0.01em', marginBottom: 2 }}>{s.title}</div>
-                              <p style={{ fontSize: 11, color: 'var(--muted-foreground)', lineHeight: 1.55, margin: 0 }}>{s.desc}</p>
+                              <div className="mb-0.5 text-[14px] font-semibold tracking-tight text-ink"><span className={cn('mr-1.5 tabular-nums', TONE_TEXT[st.tone])}>{st.num}</span>{st.title}</div>
+                              <p className="text-[13px] leading-relaxed text-ink-2">{st.desc}</p>
                             </div>
                           </motion.div>
                         )
@@ -327,72 +255,43 @@ export function GuidedOverlay() {
                     </div>
                   )}
 
-                  {/* Stat callout */}
                   {slide.stat && (
-                    <div style={{ display: 'inline-flex', alignItems: 'baseline', gap: 6, padding: '8px 12px', borderRadius: 7, background: `${withAlpha(slide.accentColor, 0.07)}`, border: `1px solid ${withAlpha(slide.accentColor, 0.19)}` }}>
-                      <span style={{ fontSize: 22, fontWeight: 900, color: slide.accentColor, fontFamily: 'var(--font-mono), monospace', lineHeight: 1, letterSpacing: '-0.03em' }}>
-                        {slide.stat.value}
-                      </span>
-                      <span style={{ fontSize: 11, color: 'var(--muted-foreground)', fontWeight: 500 }}>
-                        {slide.stat.label}
-                      </span>
+                    <div className={cn('inline-flex items-baseline gap-2 rounded-xl px-4 py-2.5', TONE_SURFACE[slide.tone])}>
+                      <span className={cn('font-display text-[26px] font-medium leading-none tracking-tight', TONE_TEXT[slide.tone])}>{slide.stat.value}</span>
+                      <span className="text-[13px] text-ink-2">{slide.stat.label}</span>
                     </div>
                   )}
                 </motion.div>
               </AnimatePresence>
             </div>
 
-            {/* Footer */}
-            <div style={{ padding: '12px 20px 18px', borderTop: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              {/* Dot indicators */}
-              <div style={{ display: 'flex', gap: 5 }}>
-                {SLIDES.map((_, i) => (
-                  <button key={i} onClick={() => { setDirection(i > page ? 1 : -1); setPage(i) }}
-                    style={{
-                      height: 6, borderRadius: 3, border: 'none', cursor: 'pointer', padding: 0,
-                      width: i === page ? 20 : 6,
-                      background: i === page ? slide.accentColor : 'var(--border)',
-                      transition: 'width 0.25s, background 0.15s',
-                    }}
-                  />
+            <div className="flex items-center justify-between border-t border-line-soft px-6 py-4">
+              <div className="flex gap-1.5" role="tablist" aria-label="Slides">
+                {SLIDES.map((sl, i) => (
+                  <button key={sl.id} role="tab" aria-selected={i === page} aria-label={`Slide ${i + 1}`}
+                    onClick={() => { setDirection(i > page ? 1 : -1); setPage(i) }}
+                    className={cn('h-1.5 rounded-full transition-[width,background-color] duration-200', i === page ? cn('w-5', TONE_SOLID[slide.tone]) : 'w-1.5 bg-line')} />
                 ))}
               </div>
-
-              {/* Navigation */}
-              <div style={{ display: 'flex', gap: 7 }}>
+              <div className="flex gap-2">
                 {page > 0 && (
-                  <button onClick={goPrev} className="btn btn-secondary" style={{ gap: 5, padding: '5px 11px' }}>
-                    <ArrowLeft size={11} strokeWidth={1.5} /> Prev
-                  </button>
+                  <button onClick={goPrev} className="btn btn-secondary"><ArrowLeft size={14} strokeWidth={1.75} /> Prev</button>
                 )}
                 {page < SLIDES.length - 1 ? (
-                  <button onClick={goNext} className="btn btn-primary" style={{ gap: 5, padding: '5px 13px', background: slide.accentColor }}>
-                    Next <ArrowRight size={11} strokeWidth={2} />
-                  </button>
+                  <button onClick={goNext} className="btn btn-primary">Next <ArrowRight size={14} strokeWidth={2} /></button>
                 ) : (
                   <>
-                    <button
-                      onClick={() => {
-                        dismiss()
-                        setTimeout(() => startTour((v) => setView(v as View)), 200)
-                      }}
-                      className="btn btn-secondary"
-                      style={{ gap: 5 }}
-                    >
+                    <button onClick={() => { dismiss(); setTimeout(() => startTour((v) => setView(v as View)), 200) }} className="btn btn-secondary">
                       Contextual tour
                     </button>
-                    <button onClick={() => dismiss(slide.cta?.view)} className="btn btn-primary" style={{ gap: 5, background: 'var(--act)' }}>
-                      {slide.cta?.label} <ArrowRight size={11} strokeWidth={2} />
+                    <button onClick={() => dismiss(slide.cta?.view)} className="btn btn-primary">
+                      {slide.cta?.label} <ArrowRight size={14} strokeWidth={2} />
                     </button>
                   </>
                 )}
               </div>
             </div>
-
-            {/* Keyboard hint */}
-            <div style={{ textAlign: 'center', paddingBottom: 10, fontSize: 9, color: 'var(--muted-foreground)', fontFamily: 'var(--font-mono), monospace', letterSpacing: '0.04em' }}>
-              ← → arrow keys to navigate · Esc to close
-            </div>
+            <div className="pb-3 text-center text-[11.5px] text-mute">← → to move · Esc to close</div>
           </motion.div>
           </div>
         </>

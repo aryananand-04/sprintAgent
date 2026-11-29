@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 // SPDX-FileCopyrightText: 2026 Akchhya Singh & Aryan Anand
-import { avatarColor } from '../../lib/avatarColors'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useState } from 'react'
 import { BurndownChart } from './BurndownChart'
-import { Flag, TrendingUp, CheckCircle, AlertTriangle, RotateCcw, Zap, ThumbsUp, ThumbsDown, Lightbulb, Archive, Plus, X, ChevronDown, ChevronUp } from 'lucide-react'
+import { Flag, TrendingUp, CheckCircle, AlertTriangle, RotateCcw, Zap, ThumbsUp, ThumbsDown, Lightbulb, Archive, Plus, X, ChevronDown } from 'lucide-react'
 import { useSprintStore } from '../../store/useSprintStore'
 import { useCan } from '../auth/SessionProvider'
 import { GaugeCircle } from '../ui/GaugeCircle'
 import { VelocityChart } from './VelocityChart'
 import { SprintReceiptDialog } from './SprintReceiptDialog'
 import { Download, ReceiptText, RotateCcw as UndoIcon } from 'lucide-react'
+import { cn } from '../../lib/utils'
+import { Avatar } from './Avatar'
+import { TONE_PILL, TONE_SOLID, TONE_SURFACE, TONE_TEXT, card, field, fine, ghostButton, healthTone, inset, neutralPill, pill, sectionTitle, viewBody, viewHeader, viewTitle, type Tone } from './styles'
 
 function generateRetro(
   completedPct: number, blockedCount: number, escalationCount: number,
@@ -47,85 +49,70 @@ function generateRetro(
 
 import type { SprintArchive } from '../../types'
 
+const pctTone = (pct: number): Tone => (pct >= 70 ? 'act' : pct >= 50 ? 'ask' : 'esc')
+
 function SprintHistorySection({ sprintHistory }: { sprintHistory: SprintArchive[] }) {
   const { openArchivedSprint, setView } = useSprintStore()
   const [expanded, setExpanded] = useState<string | null>(sprintHistory[0]?.id ?? null)
 
   return (
-    <div>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 10 }}>
-        <Archive size={12} style={{ color: 'var(--t2)' }} strokeWidth={1.5} />
-        <div className="label">Sprint History</div>
-        <span style={{ fontSize: 10, color: 'var(--t3)', fontFamily: 'var(--font-mono), monospace' }}>{sprintHistory.length} archived</span>
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+    <section>
+      <h2 className={cn(sectionTitle, 'mb-2 flex items-center gap-2')}>
+        <Archive size={15} className="text-mute" strokeWidth={1.75} /> Sprint history
+        <span className="text-[13px] font-normal tabular-nums text-mute">{sprintHistory.length} archived</span>
+      </h2>
+      <div className="flex flex-col gap-2">
         {sprintHistory.map(s => {
-          const pct = Math.round((s.completedPoints / s.committedPoints) * 100)
-          const hColor = s.health === 'green' ? 'var(--ok)' : s.health === 'yellow' ? 'var(--warn)' : 'var(--crit)'
+          const pct = s.committedPoints > 0 ? Math.round((s.completedPoints / s.committedPoints) * 100) : 0
+          const tone = healthTone(s.health)
           const endLabel = new Date(s.endDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
           const startLabel = s.startDate ? new Date(s.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : null
           const isOpen = expanded === s.id
           return (
-            <div key={s.id} style={{ borderRadius: 6, border: '1px solid var(--b1)', background: 'var(--s0)', borderLeft: `3px solid ${hColor}`, overflow: 'hidden' }}>
-              {/* Header row — always visible */}
-              <div
-                onClick={() => setExpanded(isOpen ? null : s.id)}
-                style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', cursor: 'pointer' }}
-              >
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--t1)', letterSpacing: '-0.01em' }}>{s.name}</span>
-                    <span style={{ fontSize: 9, fontWeight: 800, padding: '1px 5px', borderRadius: 3, background: pct >= 70 ? 'rgba(22,163,74,0.1)' : pct >= 50 ? 'rgba(217,119,6,0.1)' : 'rgba(220,38,38,0.08)', color: hColor, fontFamily: 'var(--font-mono), monospace' }}>
-                      {pct}%
-                    </span>
+            <div key={s.id} className={cn(card, 'overflow-hidden')}>
+              <button type="button" onClick={() => setExpanded(isOpen ? null : s.id)} aria-expanded={isOpen}
+                className="flex w-full items-center gap-3 px-4 py-3 text-left">
+                <span className={cn('h-8 w-1 shrink-0 rounded-full', TONE_SOLID[tone])} aria-hidden />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[14px] font-semibold tracking-tight text-ink">{s.name}</span>
+                    <span className={cn(pill, 'font-semibold tabular-nums', TONE_PILL[pctTone(pct)])}>{pct}%</span>
                   </div>
-                  <p style={{ fontSize: 10, color: 'var(--t3)', marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{s.goal}</p>
+                  <p className="mt-0.5 truncate text-[12.5px] text-mute">{s.goal}</p>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-                  <span style={{ fontSize: 9, color: 'var(--t3)' }}>{startLabel ? `${startLabel} → ` : ''}{endLabel}</span>
-                  {isOpen ? <ChevronUp size={11} style={{ color: 'var(--t3)' }} /> : <ChevronDown size={11} style={{ color: 'var(--t3)' }} />}
-                </div>
-              </div>
+                <span className="shrink-0 text-[12px] text-mute">{startLabel ? `${startLabel} → ` : ''}{endLabel}</span>
+                <ChevronDown size={15} className={cn('shrink-0 text-mute transition-transform', isOpen && 'rotate-180')} />
+              </button>
 
-              {/* Expanded detail */}
               <AnimatePresence initial={false}>
                 {isOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.16, ease: 'easeInOut' }}
-                    style={{ overflow: 'hidden' }}
-                  >
-                    <div style={{ padding: '0 12px 12px', borderTop: '1px solid var(--b1)', paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                      <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
+                  <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.16, ease: 'easeInOut' }} className="overflow-hidden">
+                    <div className="flex flex-col gap-3 border-t border-line-soft px-4 pb-4 pt-3">
+                      <dl className="flex flex-wrap gap-x-6 gap-y-2">
                         {[
-                          { label: 'Delivery', value: `${pct}%`, color: hColor },
-                          { label: 'Velocity', value: `${s.completedPoints}pt`, color: 'var(--act)' },
-                          { label: 'Committed', value: `${s.committedPoints}pt`, color: 'var(--t2)' },
-                          { label: 'Tasks done', value: `${s.doneCount}/${s.taskCount}`, color: 'var(--t2)' },
-                          { label: 'Escalations', value: `${s.escalationCount}`, color: s.escalationCount >= 3 ? 'var(--crit)' : 'var(--t3)' },
-                        ].map(({ label, value, color }) => (
+                          { label: 'Delivery', value: `${pct}%`, cls: TONE_TEXT[pctTone(pct)] },
+                          { label: 'Velocity', value: `${s.completedPoints} pt`, cls: 'text-ink' },
+                          { label: 'Committed', value: `${s.committedPoints} pt`, cls: 'text-ink' },
+                          { label: 'Tasks done', value: `${s.doneCount}/${s.taskCount}`, cls: 'text-ink' },
+                          { label: 'Escalations', value: `${s.escalationCount}`, cls: s.escalationCount >= 3 ? 'text-esc-accent' : 'text-ink' },
+                        ].map(({ label, value, cls }) => (
                           <div key={label}>
-                            <div style={{ fontSize: 8, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--t3)', marginBottom: 2 }}>{label}</div>
-                            <div style={{ fontSize: 13, fontWeight: 700, color, fontFamily: 'var(--font-mono), monospace' }}>{value}</div>
+                            <dt className="text-[12px] text-mute">{label}</dt>
+                            <dd className={cn('text-[16px] font-semibold tabular-nums tracking-tight', cls)}>{value}</dd>
                           </div>
                         ))}
-                      </div>
-                      <div style={{ padding: '8px 10px', borderRadius: 5, background: 'var(--s1)', border: '1px solid var(--b1)' }}>
-                        <div className="label" style={{ marginBottom: 3 }}>Sprint Goal</div>
-                        <p style={{ fontSize: 11, color: 'var(--t2)', lineHeight: 1.5 }}>{s.goal}</p>
+                      </dl>
+                      <div className={cn(inset, 'px-3 py-2.5')}>
+                        <div className="mb-0.5 text-[12px] font-semibold text-mute">Sprint goal</div>
+                        <p className="text-[13px] leading-relaxed text-ink-2">{s.goal}</p>
                       </div>
                       {s.snapshot ? (
-                        <button
-                          onClick={() => { openArchivedSprint(s.id); setView('sprint') }}
-                          className="btn btn-primary"
-                          style={{ width: '100%', justifyContent: 'center', gap: 5 }}
-                        >
-                          <Zap size={11} /> Open Sprint — restore all tasks &amp; data
+                        <button onClick={() => { openArchivedSprint(s.id); setView('sprint') }} className="btn btn-primary w-full">
+                          <Zap size={13} /> Open Sprint — restore all tasks &amp; data
                         </button>
                       ) : (
-                        <p style={{ fontSize: 10, color: 'var(--t3)', fontStyle: 'italic' }}>
-                          Summary only — this sprint was seeded before snapshot storage was added.
-                        </p>
+                        <p className="text-[12px] italic text-mute">Summary only: this sprint was archived before full snapshots were kept.</p>
                       )}
                     </div>
                   </motion.div>
@@ -135,7 +122,7 @@ function SprintHistorySection({ sprintHistory }: { sprintHistory: SprintArchive[
           )
         })}
       </div>
-    </div>
+    </section>
   )
 }
 
@@ -153,7 +140,7 @@ export function SprintReview() {
   const done = tasks.filter(t => t.status === 'done')
   const inProgress = tasks.filter(t => t.status === 'in-progress')
   const blocked = tasks.filter(t => t.status === 'blocked')
-  const completedPct = Math.round((sprint.completedPoints / sprint.committedPoints) * 100)
+  const completedPct = sprint.committedPoints > 0 ? Math.round((sprint.completedPoints / sprint.committedPoints) * 100) : 0
   const openEsc = escalations.filter(e => !e.resolved)
   const overloaded = team.filter(m => m.currentLoad > 85)
   const velocityPct = Math.round((sprint.velocity / Math.max(sprint.committedPoints, 1)) * 100)
@@ -163,184 +150,131 @@ export function SprintReview() {
     overloaded.map(m => m.name.split(' ')[0]),
     blocked, done,
   )
-
-  const hc = completedPct >= 70 ? 'var(--ok)' : completedPct >= 50 ? 'var(--warn)' : 'var(--crit)'
+  const deliveryTone = pctTone(completedPct)
+  const velocityTone: Tone = velocityPct >= 100 ? 'act' : velocityPct >= 75 ? 'ask' : 'esc'
+  const TONE_VAR: Record<Tone, string> = { act: 'var(--act-accent)', ask: 'var(--ask-accent)', esc: 'var(--esc-accent)', agent: 'var(--agent-accent)', neutral: 'var(--mute)' }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-      {/* Header */}
-      <div style={{ flexShrink: 0, padding: '13px 18px', borderBottom: '1px solid var(--b1)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 3 }}>
-          <Flag size={13} style={{ color: 'var(--act)' }} />
-          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--t1)', letterSpacing: '-0.015em' }}>Sprint Review</span>
-          <span style={{ fontSize: 10, fontWeight: 700, padding: '1px 6px', borderRadius: 3, background: 'var(--act-bg)', border: '1px solid var(--act-bd)', color: 'var(--act-t)', fontFamily: 'var(--font-mono), monospace' }}>
-            {sprint.name}
-          </span>
+    <div className="flex h-full flex-col overflow-hidden">
+      <div className={viewHeader}>
+        <div className="mb-1 flex items-center gap-2.5">
+          <h1 className={viewTitle}>Sprint Review</h1>
+          <span className={cn(neutralPill, 'font-semibold')}>{sprint.name}</span>
         </div>
-        <p style={{ fontSize: 11, color: 'var(--t3)' }}>
-          Auto-generated review: velocity, delivery summary, and retrospective insights.
-        </p>
+        <p className={fine}>Delivery, velocity and a retrospective, written from the sprint’s own data.</p>
       </div>
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 18 }}>
-
-        {/* Delivery + Velocity — circular gauges replace horizontal bars */}
-        <div style={{ display: 'flex', gap: 0, borderBottom: '1px solid var(--b1)', paddingBottom: 16 }}>
-          {/* Delivery */}
-          <div style={{ flex: 1, paddingRight: 16, display: 'flex', gap: 14, alignItems: 'center' }}>
-            <GaugeCircle
-              value={completedPct}
-              size={72}
-              strokeWidth={6}
-              color={hc}
-              trackColor="var(--border)"
-              label="%"
-            />
+      <div className={cn(viewBody, 'flex flex-col gap-6')}>
+        {/* Delivery + Velocity */}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className={cn(card, 'flex items-center gap-4 p-4')}>
+            <GaugeCircle value={completedPct} size={72} strokeWidth={6} color={TONE_VAR[deliveryTone]} trackColor="var(--paper-3)" label="%" />
             <div>
-              <div className="label" style={{ marginBottom: 4 }}>Delivery</div>
-              <div style={{ fontSize: 11, color: 'var(--t2)', lineHeight: 1.6 }}>
-                <span style={{ fontFamily: 'var(--font-mono), monospace', fontWeight: 700, color: hc }}>{sprint.completedPoints}pt</span> shipped
-                <br />
-                of <span style={{ fontFamily: 'var(--font-mono), monospace', fontWeight: 600 }}>{sprint.committedPoints}pt</span> committed
-              </div>
+              <h2 className="mb-0.5 text-[13px] font-medium text-mute">Delivery</h2>
+              <p className="text-[13.5px] leading-relaxed text-ink-2">
+                <span className={cn('font-semibold tabular-nums', TONE_TEXT[deliveryTone])}>{sprint.completedPoints} pt</span> shipped
+                <br />of <span className="font-semibold tabular-nums text-ink">{sprint.committedPoints} pt</span> committed
+              </p>
             </div>
           </div>
-
-          <div style={{ width: 1, background: 'var(--b2)', flexShrink: 0, margin: '0 4px' }} />
-
-          {/* Velocity */}
-          <div style={{ flex: 1, paddingLeft: 16, display: 'flex', gap: 14, alignItems: 'center' }}>
-            <GaugeCircle
-              value={Math.min(velocityPct, 100)}
-              size={72}
-              strokeWidth={6}
-              color="var(--act)"
-              trackColor="var(--border)"
-              label="%"
-              delay={0.15}
-            />
+          <div className={cn(card, 'flex items-center gap-4 p-4')}>
+            <GaugeCircle value={Math.min(velocityPct, 100)} size={72} strokeWidth={6} color="var(--agent-accent)" trackColor="var(--paper-3)" label="%" delay={0.15} />
             <div>
-              <div className="label" style={{ marginBottom: 4 }}>Velocity</div>
-              <div style={{ fontSize: 11, color: 'var(--t2)', lineHeight: 1.6 }}>
-                <span style={{ fontFamily: 'var(--font-mono), monospace', fontWeight: 700, color: 'var(--act)' }}>{sprint.velocity}pt</span> / sprint
-                <br />
-                <span style={{ fontWeight: 600, color: velocityPct >= 100 ? 'var(--ok)' : velocityPct >= 75 ? 'var(--warn)' : 'var(--crit)' }}>
-                  {velocityPct >= 100 ? 'On target' : velocityPct >= 75 ? 'Below target' : 'Off target'}
-                </span>
-                {' '}vs {sprint.committedPoints}pt target
-              </div>
+              <h2 className="mb-0.5 text-[13px] font-medium text-mute">Velocity</h2>
+              <p className="text-[13.5px] leading-relaxed text-ink-2">
+                <span className="font-semibold tabular-nums text-agent-accent">{sprint.velocity} pt</span> / sprint
+                <br /><span className={cn('font-semibold', TONE_TEXT[velocityTone])}>{velocityPct >= 100 ? 'On target' : velocityPct >= 75 ? 'Below target' : 'Off target'}</span> vs {sprint.committedPoints} pt
+              </p>
             </div>
           </div>
         </div>
 
-        {/* Outcome summary — 4 inline stats */}
-        <div>
-          <div className="label" style={{ marginBottom: 10 }}>Task Outcomes</div>
-          <div style={{ display: 'flex', gap: 0, borderRadius: 6, overflow: 'hidden', border: '1px solid var(--b1)' }}>
+        {/* Outcomes */}
+        <section>
+          <h2 className={cn(sectionTitle, 'mb-2')}>Task outcomes</h2>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {[
-              { label: 'Shipped', count: done.length, pts: sprint.completedPoints, color: 'var(--ok)', icon: CheckCircle },
-              { label: 'In Flight', count: inProgress.length, pts: inProgress.reduce((s,t) => s+(t.storyPoints??2),0), color: 'var(--act)', icon: TrendingUp },
-              { label: 'Blocked', count: blocked.length, pts: blocked.reduce((s,t) => s+(t.storyPoints??2),0), color: 'var(--crit)', icon: AlertTriangle },
-              { label: 'Escalated', count: openEsc.length, pts: 0, color: 'var(--warn)', icon: Flag },
-            ].map(({ label, count, pts, color, icon: Icon }, i, arr) => (
-              <div key={label} style={{
-                flex: 1, padding: '12px 10px', textAlign: 'center',
-                borderRight: i < arr.length - 1 ? '1px solid var(--b1)' : 'none',
-              }}>
-                <Icon size={12} style={{ color, marginBottom: 6 }} />
-                <div style={{ fontSize: 20, fontWeight: 800, color, fontFamily: 'var(--font-mono), monospace', lineHeight: 1, marginBottom: 2 }}>{count}</div>
-                <div style={{ fontSize: 10, color: 'var(--t3)', fontWeight: 500 }}>{label}</div>
-                {pts > 0 && <div style={{ fontSize: 9, color, opacity: 0.7, fontFamily: 'var(--font-mono), monospace', marginTop: 2 }}>{pts}pt</div>}
+              { label: 'Shipped', count: done.length, pts: sprint.completedPoints, tone: 'act' as Tone, icon: CheckCircle },
+              { label: 'In Flight', count: inProgress.length, pts: inProgress.reduce((s,t) => s+(t.storyPoints??2),0), tone: 'agent' as Tone, icon: TrendingUp },
+              { label: 'Blocked', count: blocked.length, pts: blocked.reduce((s,t) => s+(t.storyPoints??2),0), tone: 'esc' as Tone, icon: AlertTriangle },
+              { label: 'Escalated', count: openEsc.length, pts: 0, tone: 'ask' as Tone, icon: Flag },
+            ].map(({ label, count, pts, tone, icon: Icon }) => (
+              <div key={label} className={cn('rounded-xl px-4 py-3', TONE_SURFACE[tone])}>
+                <Icon size={15} className={TONE_TEXT[tone]} />
+                <div className={cn('mt-1.5 font-display text-[28px] font-medium leading-none tabular-nums tracking-tight', TONE_TEXT[tone])}>{count}</div>
+                <div className="mt-1 text-[12.5px] text-ink-2">{label}{pts > 0 && <span className="text-mute"> · {pts} pt</span>}</div>
               </div>
             ))}
           </div>
-        </div>
+        </section>
 
-        {/* Shipped tasks */}
         {done.length > 0 && (
-          <div>
-            <div className="label" style={{ marginBottom: 8 }}>Shipped This Sprint ({done.length})</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <section>
+            <h2 className={cn(sectionTitle, 'mb-2')}>Shipped this sprint <span className="font-normal text-mute">({done.length})</span></h2>
+            <div className="flex flex-col gap-1.5">
               {done.map((task, i) => {
                 const assignee = team.find(m => m.id === task.assigneeId)
                 return (
-                  <motion.div key={task.id}
-                    initial={{ opacity: 0, x: -6 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.04 }}
-                    style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 11px', borderRadius: 5, background: 'color-mix(in srgb, var(--ok) 5%, transparent)', border: '1px solid color-mix(in srgb, var(--ok) 18%, transparent)' }}
-                  >
-                    <CheckCircle size={11} style={{ color: 'var(--ok)', flexShrink: 0 }} />
-                    <span style={{ fontSize: 12, color: 'var(--t1)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{task.title}</span>
-                    {assignee && (
-                      <div style={{ width: 18, height: 18, borderRadius: '50%', background: avatarColor(assignee.color), display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 7, fontWeight: 800, color: '#fff', flexShrink: 0 }}>
-                        {assignee.initials}
-                      </div>
-                    )}
-                    {task.storyPoints && <span style={{ fontSize: 9, color: 'var(--ok)', fontFamily: 'var(--font-mono), monospace', flexShrink: 0 }}>{task.storyPoints}pt</span>}
+                  <motion.div key={task.id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }}
+                    className={cn(card, 'flex items-center gap-3 px-3.5 py-2.5')}>
+                    <CheckCircle size={14} className="shrink-0 text-act-accent" />
+                    <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{task.title}</span>
+                    {assignee && <Avatar member={assignee} size={20} />}
+                    {task.storyPoints && <span className="shrink-0 text-[12px] tabular-nums text-mute">{task.storyPoints} pt</span>}
                   </motion.div>
                 )
               })}
             </div>
-          </div>
+          </section>
         )}
 
-        
         {blocked.length > 0 && (
-          <div>
-            <div className="label" style={{ marginBottom: 8 }}>Spilling to Next Sprint ({blocked.length})</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+          <section>
+            <h2 className={cn(sectionTitle, 'mb-2')}>Spilling to next sprint <span className="font-normal text-mute">({blocked.length})</span></h2>
+            <div className="flex flex-col gap-1.5">
               {blocked.map((task, i) => (
-                <motion.div key={task.id}
-                  initial={{ opacity: 0, x: -6 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.04 }}
-                  style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '8px 11px', borderRadius: 5, background: 'color-mix(in srgb, var(--crit) 5%, transparent)', border: '1px solid color-mix(in srgb, var(--crit) 18%, transparent)' }}
-                >
-                  <AlertTriangle size={11} style={{ color: 'var(--crit)', flexShrink: 0 }} />
-                  <span style={{ fontSize: 12, color: 'var(--t1)', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{task.title}</span>
-                  {task.storyPoints && <span style={{ fontSize: 9, color: 'var(--crit)', fontFamily: 'var(--font-mono), monospace', flexShrink: 0 }}>{task.storyPoints}pt</span>}
+                <motion.div key={task.id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }}
+                  className="flex items-center gap-3 rounded-xl bg-esc-tint px-3.5 py-2.5">
+                  <AlertTriangle size={14} className="shrink-0 text-esc-accent" />
+                  <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{task.title}</span>
+                  {task.storyPoints && <span className="shrink-0 text-[12px] tabular-nums text-esc-accent">{task.storyPoints} pt</span>}
                 </motion.div>
               ))}
             </div>
-          </div>
+          </section>
         )}
 
-        {/* Velocity trend */}
-        <div>
-          <div data-feature-id="velocity-section" className="label" style={{ marginBottom: 10 }}>Sprint Velocity Trend</div>
-          <VelocityChart />
-        </div>
+        <section>
+          <h2 data-feature-id="velocity-section" className={cn(sectionTitle, 'mb-2')}>Velocity trend</h2>
+          <div className={cn(card, 'p-4')}><VelocityChart /></div>
+        </section>
 
-        {/* Burndown chart */}
-        <div>
-          <div data-feature-id="burndown-section" className="label" style={{ marginBottom: 10 }}>Burndown</div>
-          <BurndownChart />
-        </div>
+        <section>
+          <h2 data-feature-id="burndown-section" className={cn(sectionTitle, 'mb-2')}>Burndown</h2>
+          <div className={cn(card, 'p-4')}><BurndownChart /></div>
+        </section>
 
         {/* Archive + New Sprint */}
-        <div style={{ paddingTop: 4, borderTop: '1px solid var(--border)' }}>
-          <div style={{ display: 'flex', gap: 6 }}>
-            {canManageSprint && <>
-            <button data-feature-id="archive-btn" onClick={() => { archiveSprint(); setShowNewSprint(true) }} className="btn btn-secondary" style={{ flex: 1, justifyContent: 'center', gap: 5 }}>
-              <Archive size={12} strokeWidth={1.5} /> Archive Sprint
+        <div className="flex flex-wrap gap-2 border-t border-line-soft pt-4">
+          {canManageSprint && <>
+            <button data-feature-id="archive-btn" onClick={() => { archiveSprint(); setShowNewSprint(true) }} className="btn btn-secondary flex-1">
+              <Archive size={14} strokeWidth={1.75} /> Archive Sprint
             </button>
-            <button onClick={() => setShowNewSprint(true)} className="btn btn-primary" style={{ flex: 1, justifyContent: 'center', gap: 5 }}>
-              <Plus size={12} strokeWidth={2} /> New Sprint
+            <button onClick={() => setShowNewSprint(true)} className="btn btn-primary flex-1">
+              <Plus size={14} strokeWidth={2} /> New Sprint
             </button>
-            </>}
-            <button type="button" onClick={() => setShowReceipt(true)} className="btn btn-secondary" style={{ gap: 5 }}>
-              <ReceiptText size={12} strokeWidth={1.5} /> Receipt
+          </>}
+          <button type="button" onClick={() => setShowReceipt(true)} className="btn btn-secondary">
+            <ReceiptText size={14} strokeWidth={1.75} /> Receipt
+          </button>
+          <button onClick={exportToCSV} className="btn btn-secondary">
+            <Download size={14} strokeWidth={1.75} /> CSV
+          </button>
+          {actionHistory.length > 0 && (
+            <button onClick={undoLastAgentAction} className="btn btn-secondary" title="Undo last agent action">
+              <UndoIcon size={14} strokeWidth={1.75} /> Undo
             </button>
-            <button onClick={exportToCSV} className="btn btn-secondary" style={{ gap: 5 }}>
-              <Download size={12} strokeWidth={1.5} /> CSV
-            </button>
-            {actionHistory.length > 0 && (
-              <button onClick={undoLastAgentAction} className="btn btn-secondary" style={{ gap: 5 }} title="Undo last agent action">
-                <UndoIcon size={12} strokeWidth={1.5} /> Undo
-              </button>
-            )}
-          </div>
+          )}
         </div>
 
         {showReceipt && <SprintReceiptDialog onClose={() => setShowReceipt(false)} />}
@@ -351,50 +285,43 @@ export function SprintReview() {
             <>
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                 onClick={() => setShowNewSprint(false)}
-                style={{ position: 'fixed', inset: 0, background: 'rgba(20, 19, 17,0.45)', zIndex: 9998, backdropFilter: 'blur(3px)' }} />
-              <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 9999, display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '48px 16px', pointerEvents: 'none' }}>
+                className="fixed inset-0 z-[9998] bg-ink/30 backdrop-blur-[3px]" />
+              <div className="pointer-events-none fixed inset-0 z-[9999] flex items-start justify-center px-4 py-12">
                 <motion.div initial={{ opacity: 0, y: -8, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 26 }}
-                  style={{ width: '100%', maxWidth: 440, background: 'var(--card)', border: '1px solid var(--border)', borderRadius: 10, boxShadow: '0 8px 24px rgba(20, 19, 17,0.18)', overflow: 'hidden', pointerEvents: 'auto' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: '1px solid var(--border)' }}>
-                    <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--foreground)', letterSpacing: '-0.015em' }}>Start New Sprint</span>
-                    <button onClick={() => setShowNewSprint(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--muted-foreground)', display: 'flex', padding: 4, borderRadius: 4 }}>
-                      <X size={14} />
-                    </button>
+                  role="dialog" aria-labelledby="new-sprint-title"
+                  className="pointer-events-auto w-full max-w-[460px] overflow-hidden rounded-2xl bg-paper shadow-lift ring-1 ring-line">
+                  <div className="flex items-center justify-between border-b border-line-soft px-5 py-4">
+                    <h2 id="new-sprint-title" className="font-display text-[18px] font-medium tracking-tight text-ink">Start New Sprint</h2>
+                    <button onClick={() => setShowNewSprint(false)} aria-label="Close" className={ghostButton}><X size={15} /></button>
                   </div>
-                  <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <div className="flex flex-col gap-4 p-5">
                     {[
                       { label: 'Sprint name', value: newName, onChange: setNewName, placeholder: `Sprint ${nextNum}` },
                       { label: 'Sprint goal', value: newGoal, onChange: setNewGoal, placeholder: 'e.g. Ship checkout v2 with Apple Pay support' },
                     ].map(({ label, value, onChange, placeholder }) => (
-                      <div key={label}>
-                        <div className="label" style={{ marginBottom: 5 }}>{label}</div>
-                        <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-                          style={{ width: '100%', outline: 'none', background: 'var(--muted)', border: '1px solid var(--border)', borderRadius: 5, padding: '8px 11px', fontSize: 11, color: 'var(--foreground)', boxSizing: 'border-box' }}
-                          onFocus={e => (e.currentTarget.style.borderColor = 'var(--act)')}
-                          onBlur={e => (e.currentTarget.style.borderColor = 'var(--border)')} />
-                      </div>
+                      <label key={label} className="block">
+                        <span className="mb-1 block text-[12.5px] font-medium text-ink-2">{label}</span>
+                        <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder} className={field} />
+                      </label>
                     ))}
-                    <div style={{ display: 'flex', gap: 10 }}>
-                      <div style={{ flex: 1 }}>
-                        <div className="label" style={{ marginBottom: 5 }}>Start date</div>
-                        <input type="date" value={newStart} onChange={e => setNewStart(e.target.value)}
-                          style={{ width: '100%', outline: 'none', background: 'var(--muted)', border: '1px solid var(--border)', borderRadius: 5, padding: '8px 11px', fontSize: 11, color: 'var(--foreground)', boxSizing: 'border-box' }} />
-                      </div>
-                      <div style={{ flex: 1 }}>
-                        <div className="label" style={{ marginBottom: 5 }}>End date</div>
-                        <input type="date" value={newEnd} onChange={e => setNewEnd(e.target.value)}
-                          style={{ width: '100%', outline: 'none', background: 'var(--muted)', border: '1px solid var(--border)', borderRadius: 5, padding: '8px 11px', fontSize: 11, color: 'var(--foreground)', boxSizing: 'border-box' }} />
-                      </div>
+                    <div className="flex gap-3">
+                      <label className="block flex-1">
+                        <span className="mb-1 block text-[12.5px] font-medium text-ink-2">Start date</span>
+                        <input type="date" value={newStart} onChange={e => setNewStart(e.target.value)} className={field} />
+                      </label>
+                      <label className="block flex-1">
+                        <span className="mb-1 block text-[12.5px] font-medium text-ink-2">End date</span>
+                        <input type="date" value={newEnd} onChange={e => setNewEnd(e.target.value)} className={field} />
+                      </label>
                     </div>
-                    <div>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
-                        <div className="label">Committed points</div>
-                        <span style={{ fontSize: 11, fontFamily: 'var(--font-mono), monospace', fontWeight: 700, color: 'var(--act)' }}>{newPts}pt</span>
-                      </div>
-                      <input type="range" min={10} max={120} value={newPts} onChange={e => setNewPts(Number(e.target.value))} style={{ width: '100%', accentColor: 'var(--act)' }} />
-                      <p style={{ fontSize: 10, color: 'var(--muted-foreground)', marginTop: 3 }}>Previous velocity: {sprint.velocity}pt</p>
-                    </div>
+                    <label className="block">
+                      <span className="mb-1 flex justify-between text-[12.5px] font-medium text-ink-2">
+                        Committed points <span className="font-semibold tabular-nums text-ink">{newPts} pt</span>
+                      </span>
+                      <input type="range" min={10} max={120} value={newPts} onChange={e => setNewPts(Number(e.target.value))} className="w-full accent-[var(--ink)]" />
+                      <span className={fine}>Previous velocity: {sprint.velocity} pt</span>
+                    </label>
                     <button
                       onClick={() => {
                         startNewSprint({ name: newName, goal: newGoal, startDate: newStart, endDate: newEnd, committedPoints: newPts })
@@ -403,11 +330,10 @@ export function SprintReview() {
                         setShowNewSprint(false)
                         setView('sprint')
                       }}
-                      className="btn btn-primary"
-                      style={{ width: '100%', justifyContent: 'center', gap: 6 }}
+                      className="btn btn-primary w-full"
                       disabled={!newName.trim() || !newGoal.trim()}
                     >
-                      <Zap size={12} /> Start Sprint
+                      <Zap size={14} /> Start Sprint
                     </button>
                   </div>
                 </motion.div>
@@ -417,46 +343,37 @@ export function SprintReview() {
         </AnimatePresence>
 
         {/* Retrospective */}
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 12 }}>
-            <RotateCcw size={12} style={{ color: 'var(--t2)' }} />
-            <div className="label">Agent-Generated Retrospective</div>
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <section>
+          <h2 className={cn(sectionTitle, 'mb-2 flex items-center gap-2')}><RotateCcw size={15} className="text-mute" /> Retrospective</h2>
+          <div className="grid gap-2 lg:grid-cols-3">
             {[
-              { icon: ThumbsUp, label: 'What went well', items: retro.wentWell, color: 'var(--ok)', bg: 'color-mix(in srgb, var(--ok) 5%, transparent)', bd: 'color-mix(in srgb, var(--ok) 18%, transparent)' },
-              { icon: ThumbsDown, label: "What didn't go well", items: retro.didntGo, color: 'var(--crit)', bg: 'color-mix(in srgb, var(--crit) 5%, transparent)', bd: 'color-mix(in srgb, var(--crit) 18%, transparent)' },
-              { icon: Lightbulb, label: 'Try next sprint', items: retro.tryNext, color: 'var(--act)', bg: 'color-mix(in srgb, var(--act) 5%, transparent)', bd: 'color-mix(in srgb, var(--act) 18%, transparent)' },
-            ].map(({ icon: Icon, label, items, color, bg, bd }) => (
-              <div key={label} style={{ borderRadius: 6, border: `1px solid ${bd}`, background: bg, padding: '12px 14px', borderLeft: `3px solid ${color}` }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                  <Icon size={11} style={{ color }} />
-                  <span style={{ fontSize: 11, fontWeight: 700, color, letterSpacing: '-0.01em' }}>{label}</span>
+              { icon: ThumbsUp, label: 'What went well', items: retro.wentWell, tone: 'act' as Tone },
+              { icon: ThumbsDown, label: "What didn't go well", items: retro.didntGo, tone: 'esc' as Tone },
+              { icon: Lightbulb, label: 'Try next sprint', items: retro.tryNext, tone: 'agent' as Tone },
+            ].map(({ icon: Icon, label, items, tone }) => (
+              <div key={label} className={cn('rounded-2xl p-4', TONE_SURFACE[tone])}>
+                <div className={cn('mb-2 flex items-center gap-2 text-[13.5px] font-semibold', TONE_TEXT[tone])}>
+                  <Icon size={15} /> {label}
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                <ul className="flex flex-col gap-1.5">
                   {items.map((item, i) => (
-                    <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 7 }}>
-                      <div style={{ width: 4, height: 4, borderRadius: '50%', background: color, flexShrink: 0, marginTop: 5 }} />
-                      <span style={{ fontSize: 11, color: 'var(--t2)', lineHeight: 1.6 }}>{item}</span>
-                    </div>
+                    <li key={i} className="flex items-start gap-2 text-[13px] leading-relaxed text-ink-2">
+                      <span className={cn('mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full', TONE_SOLID[tone])} />
+                      {item}
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
             ))}
           </div>
+          <p className="mt-2 flex items-center gap-1.5 text-[12px] text-mute">
+            <Zap size={12} className="text-agent-accent" /> Written by the agent from this sprint’s data and escalation log.
+          </p>
+        </section>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 12, fontSize: 10, color: 'var(--t3)' }}>
-            <Zap size={9} style={{ color: 'var(--act)' }} />
-            Generated by Sprint Agent based on sprint data and escalation log
-          </div>
-        </div>
-
-        {/* Sprint History */}
         {sprintHistory.length > 0 && (
           <div data-feature-id="sprint-history"><SprintHistorySection sprintHistory={sprintHistory} /></div>
         )}
-
       </div>
     </div>
   )

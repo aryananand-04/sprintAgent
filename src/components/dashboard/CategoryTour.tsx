@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ArrowLeft, ArrowRight, MapPin } from 'lucide-react'
 import { useCategoryTour } from '../../hooks/useCategoryTour'
-import { withAlpha } from '../../lib/utils'
 import { useSprintStore, type View } from '../../store/useSprintStore'
 
 const TIP_W = Math.min(300, window.innerWidth - 24)
@@ -121,87 +120,45 @@ export function CategoryTour() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -6, scale: 0.97 }}
           transition={{ type: 'spring', stiffness: 340, damping: 28 }}
-          style={{
-            ...style,
-            zIndex: 99998,
-            width: TIP_W,
-            background: 'var(--card)',
-            border: `1.5px solid ${categoryColor}`,
-            borderRadius: 10,
-            boxShadow: `0 12px 40px rgba(0,0,0,0.22), 0 0 0 4px ${withAlpha(categoryColor, 0.13)}`,
-            overflow: 'hidden',
-          }}
+          style={{ ...style, zIndex: 99998, width: TIP_W, boxShadow: `var(--shadow-lift), 0 0 0 1.5px ${categoryColor}, 0 0 0 6px color-mix(in srgb, ${categoryColor} 12%, transparent)` }}
+          className="overflow-hidden rounded-2xl bg-paper"
         >
-          {/* Accent bar */}
-          <div style={{ height: 3, background: categoryColor }} />
-
-          {/* Header */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '9px 13px 0' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-              <span style={{
-                fontSize: 9, fontWeight: 900, letterSpacing: '0.08em', textTransform: 'uppercase',
-                padding: '2px 6px', borderRadius: 4, fontFamily: 'var(--font-mono), monospace',
-                background: `${withAlpha(categoryColor, 0.09)}`, color: categoryColor, border: `1px solid ${withAlpha(categoryColor, 0.25)}`,
-              }}>
+          <div className="flex items-center justify-between px-4 pt-3.5">
+            <div className="flex items-center gap-2">
+              <span className="rounded-full px-2 py-0.5 text-[11.5px] font-semibold"
+                style={{ color: categoryColor, background: `color-mix(in srgb, ${categoryColor} 12%, var(--paper))` }}>
                 {categoryLabel}
               </span>
-              <span style={{ fontSize: 9, color: 'var(--t3)', fontFamily: 'var(--font-mono), monospace', fontWeight: 600 }}>
-                {index + 1} / {steps.length}
-              </span>
+              <span className="text-[12px] tabular-nums text-mute">{index + 1} / {steps.length}</span>
             </div>
-            <button onClick={end} aria-label="End tour" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--t3)', display: 'flex', padding: 3, borderRadius: 4 }}
-              onMouseEnter={e => (e.currentTarget.style.color = 'var(--t1)')}
-              onMouseLeave={e => (e.currentTarget.style.color = 'var(--t3)')}>
-              <X size={12} strokeWidth={1.5} />
+            <button onClick={end} aria-label="End tour" className="flex rounded-md p-1 text-mute transition-colors hover:bg-paper-2 hover:text-ink">
+              <X size={14} strokeWidth={1.75} />
             </button>
           </div>
 
-          {/* Content */}
-          <div style={{ padding: '9px 13px 12px' }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--t1)', letterSpacing: '-0.015em', marginBottom: 5 }}>
-              {step.title}
-            </div>
-            <p style={{ fontSize: 11, color: 'var(--t2)', lineHeight: 1.65, marginBottom: 8 }}>
-              {step.desc}
-            </p>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 10 }}>
-              <MapPin size={9} style={{ color: categoryColor, flexShrink: 0 }} strokeWidth={2} />
-              <span style={{ fontSize: 10, color: categoryColor, fontWeight: 600 }}>Lives in: {step.liveIn}</span>
+          <div className="px-4 pb-4 pt-2.5">
+            <div className="mb-1 text-[14px] font-semibold tracking-tight text-ink">{step.title}</div>
+            <p className="mb-2 text-[12.5px] leading-relaxed text-ink-2">{step.desc}</p>
+            <div className="mb-3 flex items-center gap-1.5">
+              <MapPin size={12} className="shrink-0" style={{ color: categoryColor }} strokeWidth={2} />
+              <span className="text-[12px] font-medium text-ink-2">Lives in: {step.liveIn}</span>
             </div>
 
-            {/* Progress segments */}
-            <div style={{ display: 'flex', gap: 3, marginBottom: 10 }}>
+            <div className="mb-3 flex gap-1">
               {steps.map((_, i) => (
-                <div key={i} style={{
-                  height: 3, flex: 1, borderRadius: 2,
-                  background: i === index ? categoryColor : 'var(--s4)',
-                  transition: 'background 0.2s',
-                }} />
+                <div key={i} className="h-1 flex-1 rounded-full transition-colors" style={{ background: i === index ? categoryColor : 'var(--paper-3)' }} />
               ))}
             </div>
 
-            {/* Buttons */}
-            <div style={{ display: 'flex', gap: 6 }}>
+            <div className="flex gap-2">
               {!isFirst && (
-                <button onClick={() => prev(nav)} className="btn btn-secondary"
-                  style={{ flex: 1, justifyContent: 'center', gap: 4, fontSize: 11, height: 28 }}>
-                  <ArrowLeft size={10} strokeWidth={2} /> Back
+                <button onClick={() => prev(nav)} className="btn btn-secondary !h-8 flex-1 !text-[12.5px]">
+                  <ArrowLeft size={13} strokeWidth={2} /> Back
                 </button>
               )}
-              <button
-                onClick={() => isLast ? end() : next(nav)}
-                style={{
-                  flex: 2, height: 28, display: 'inline-flex', alignItems: 'center',
-                  justifyContent: 'center', gap: 4, fontSize: 11, fontWeight: 700,
-                  padding: '0 12px', borderRadius: 'var(--r-ui)', border: 'none',
-                  cursor: 'pointer', fontFamily: 'var(--font-sans), sans-serif', color: '#fff',
-                  background: categoryColor, transition: 'filter 0.1s',
-                }}
-                onMouseEnter={e => (e.currentTarget.style.filter = 'brightness(1.12)')}
-                onMouseLeave={e => (e.currentTarget.style.filter = 'none')}
-              >
+              <button onClick={() => isLast ? end() : next(nav)} className="btn btn-primary !h-8 flex-[2] !text-[12.5px]">
                 {isLast ? 'Done' : 'Next'}
-                {!isLast && <ArrowRight size={10} strokeWidth={2} />}
+                {!isLast && <ArrowRight size={13} strokeWidth={2} />}
               </button>
             </div>
           </div>

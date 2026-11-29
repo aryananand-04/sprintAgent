@@ -20,53 +20,53 @@ export function TriageCalibration() {
   }, [])
 
   return (
-    <section aria-labelledby="calibration-heading" data-feature-id="calibration-section" className="rounded-md border border-[var(--border)] bg-[var(--muted)] p-3.5">
-      <h2 id="calibration-heading" className="label mb-1">How the agent’s calls held up</h2>
-      <p className="mb-3 text-[11px] leading-relaxed text-[var(--muted-foreground)]">
+    <section aria-labelledby="calibration-heading" data-feature-id="calibration-section">
+      <h2 id="calibration-heading" className="mb-1 text-[14px] font-semibold tracking-tight text-ink">How the agent’s calls held up</h2>
+      <p className="mb-3 text-[12.5px] leading-relaxed text-mute">
         ACT held if the work shipped without being escalated later. ASK held if someone answered the question rather than going ahead without it. Escalations are a person’s call by design, so they show how quickly they were resolved. Open tickets wait until they settle.
       </p>
       {r === null ? (
-        <p className="text-[11px] text-[var(--muted-foreground)]">Adding it up…</p>
+        <p className="text-[13px] text-mute">Adding it up…</p>
       ) : r === 'error' ? (
-        <p className="text-[11px] text-[var(--muted-foreground)]">Couldn’t load this just now.</p>
+        <p className="text-[13px] text-mute">Couldn’t load this just now.</p>
       ) : !r.overall ? (
-        <p className="text-[11px] text-[var(--muted-foreground)]">Nothing to measure until the first sprint has some triaged work.</p>
+        <p className="text-[13px] text-mute">Nothing to measure until the first sprint has some triaged work.</p>
       ) : (
         <>
           <dl className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
-            {([['ACT', r.overall.act, 'var(--act)'], ['ASK', r.overall.ask, 'var(--warn)']] as const).map(([lane, s, color]) => (
-              <div key={lane} className="rounded border border-[var(--border)] bg-[var(--card)] px-2.5 py-2">
-                <dt className="font-mono text-[9px] font-extrabold tracking-wider" style={{ color }}>{lane}</dt>
-                <dd className="mt-0.5 text-[12px] font-semibold text-[var(--foreground)]">{heldLine(s) ?? 'Nothing settled yet'}</dd>
-                {s.settled > 0 && <dd className="text-[10px] text-[var(--muted-foreground)]">At least {Math.round(s.lower * 100)}% at 95% confidence</dd>}
+            {([['ACT', r.overall.act, 'var(--act-accent)'], ['ASK', r.overall.ask, 'var(--ask-accent)']] as const).map(([lane, s, color]) => (
+              <div key={lane} className="rounded-xl bg-paper px-4 py-3 shadow-soft ring-1 ring-line-soft">
+                <dt className="text-[12px] font-semibold" style={{ color }}>{lane}</dt>
+                <dd className="mt-1 text-[15px] font-semibold tracking-tight text-ink">{heldLine(s) ?? 'Nothing settled yet'}</dd>
+                {s.settled > 0 && <dd className="text-[12px] text-mute">At least {Math.round(s.lower * 100)}% at 95% confidence</dd>}
               </div>
             ))}
-            <div className="rounded border border-[var(--border)] bg-[var(--card)] px-2.5 py-2">
-              <dt className="font-mono text-[9px] font-extrabold tracking-wider text-[var(--crit)]">ESC</dt>
-              <dd className="mt-0.5 text-[12px] font-semibold text-[var(--foreground)]">
+            <div className="rounded-xl bg-paper px-4 py-3 shadow-soft ring-1 ring-line-soft">
+              <dt className="text-[12px] font-semibold text-esc-accent">ESCALATE</dt>
+              <dd className="mt-1 text-[15px] font-semibold tracking-tight text-ink">
                 {r.overall.escalate.total ? `${r.overall.escalate.resolved} of ${r.overall.escalate.total} resolved` : 'None raised'}
               </dd>
-              <dd className="text-[10px] text-[var(--muted-foreground)]">{hours(r.overall.escalate.medianHours).replace(' · ', '') || ' '}</dd>
+              <dd className="text-[12px] text-mute">{hours(r.overall.escalate.medianHours).replace(' · ', '') || ' '}</dd>
             </div>
           </dl>
           {measured(r.sprints).length > 1 && (
-            <table className="w-full border-collapse text-left text-[11px]">
+            <table className="w-full overflow-hidden rounded-xl bg-paper text-left text-[13px] shadow-soft ring-1 ring-line-soft">
               <caption className="sr-only">By sprint</caption>
               <thead>
-                <tr className="text-[9px] uppercase tracking-wider text-[var(--muted-foreground)]">
-                  <th scope="col" className="py-1 font-semibold">Sprint</th>
-                  <th scope="col" className="py-1 font-semibold">ACT held</th>
-                  <th scope="col" className="py-1 font-semibold">ASK held</th>
-                  <th scope="col" className="py-1 font-semibold">Escalations</th>
+                <tr className="text-[12px] text-mute">
+                  <th scope="col" className="px-4 py-2 font-medium">Sprint</th>
+                  <th scope="col" className="px-4 py-2 font-medium">ACT held</th>
+                  <th scope="col" className="px-4 py-2 font-medium">ASK held</th>
+                  <th scope="col" className="px-4 py-2 font-medium">Escalations</th>
                 </tr>
               </thead>
-              <tbody className="font-mono">
+              <tbody className="tabular-nums">
                 {measured(r.sprints).map((s) => (
-                  <tr key={s.sprintId} className="border-t border-[var(--border)]">
-                    <th scope="row" className="py-1 font-sans font-medium text-[var(--foreground)]">{s.name}</th>
-                    <td className="py-1 text-[var(--foreground)]">{pct(s.act)} <span className="text-[var(--muted-foreground)]">({s.act.settled})</span></td>
-                    <td className="py-1 text-[var(--foreground)]">{pct(s.ask)} <span className="text-[var(--muted-foreground)]">({s.ask.settled})</span></td>
-                    <td className="py-1 text-[var(--foreground)]">{s.escalate.total ? `${s.escalate.resolved}/${s.escalate.total}${hours(s.escalate.medianHours)}` : '–'}</td>
+                  <tr key={s.sprintId} className="border-t border-line-soft">
+                    <th scope="row" className="px-4 py-2 font-medium text-ink">{s.name}</th>
+                    <td className="px-4 py-2 text-ink">{pct(s.act)} <span className="text-mute">({s.act.settled})</span></td>
+                    <td className="px-4 py-2 text-ink">{pct(s.ask)} <span className="text-mute">({s.ask.settled})</span></td>
+                    <td className="px-4 py-2 text-ink">{s.escalate.total ? `${s.escalate.resolved}/${s.escalate.total}${hours(s.escalate.medianHours)}` : '–'}</td>
                   </tr>
                 ))}
               </tbody>

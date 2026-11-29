@@ -4,6 +4,8 @@ import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { adminDb, loginAs, skipTour } from './helpers'
 
+// The cleanup clears every shared receipt, so these must not overlap.
+test.describe.configure({ mode: 'serial' })
 test.afterEach(async () => { await adminDb().from('sprint_receipts').delete().neq('token', '') })
 
 test('a PM shares the sprint receipt; the public link shows totals only and stops when unshared', async ({ browser }) => {

@@ -11,6 +11,8 @@ import { BillingSettings } from './BillingSettings'
 import { useSprintStore } from '../../store/useSprintStore'
 import type { TaskType } from '../../types'
 import { useCan } from '../auth/SessionProvider'
+import { cn } from '../../lib/utils'
+import { ghostButton, sectionTitle } from './styles'
 
 export function AgentSettings({ onClose }: { onClose: () => void }) {
   const { autonomyConfig, setAutonomyConfig } = useSprintStore()
@@ -39,55 +41,45 @@ export function AgentSettings({ onClose }: { onClose: () => void }) {
     setTimeout(() => { setRebalancing(false); setRebalanceResult('') }, 3000)
   }
 
+  const slider = (label: string, value: string, help: string, input: React.ReactNode) => (
+    <div>
+      <div className="mb-1.5 flex justify-between text-[13px]">
+        <span className="font-medium text-ink">{label}</span>
+        <span className="font-semibold tabular-nums text-ink">{value}</span>
+      </div>
+      {input}
+      <p className="mt-1 text-[12px] leading-relaxed text-mute">{help}</p>
+    </div>
+  )
+  const range = 'w-full accent-[var(--ink)]'
+
   return (
     <>
-      <motion.div
-        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-        onClick={onClose}
-        style={{ position: 'fixed', inset: 0, background: 'rgba(20, 19, 17,0.40)', zIndex: 9998, backdropFilter: 'blur(3px)' }}
-      />
-      <div style={{
-        position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-        zIndex: 9999, display: 'flex', alignItems: 'flex-start',
-        justifyContent: 'center', padding: '48px 16px 16px',
-        pointerEvents: 'none',
-      }}>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}
+        className="fixed inset-0 z-[9998] bg-ink/30 backdrop-blur-[3px]" />
+      <div className="pointer-events-none fixed inset-0 z-[9999] flex items-start justify-center px-4 pb-4 pt-12">
       <motion.div
         initial={{ opacity: 0, scale: 0.96, y: -8 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.97, y: -4 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 26 }}
-        style={{
-          width: '100%', maxWidth: 440,
-          maxHeight: 'calc(100vh - 80px)',
-          background: 'var(--card)', border: '1px solid var(--border)',
-          borderRadius: 10, boxShadow: '0 8px 24px rgba(20, 19, 17,0.18)',
-          display: 'flex', flexDirection: 'column',
-          overflow: 'hidden',
-          pointerEvents: 'auto',
-        }}
+        transition={{ type: 'spring', stiffness: 340, damping: 28 }}
+        role="dialog" aria-labelledby="agent-settings-title"
+        className="pointer-events-auto flex max-h-[calc(100vh-80px)] w-full max-w-[480px] flex-col overflow-hidden rounded-2xl bg-paper shadow-lift ring-1 ring-line"
       >
-        {/* Header — sticky, never scrolls away */}
-        <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px', borderBottom: '1px solid var(--border)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Settings size={14} style={{ color: 'var(--act)' }} strokeWidth={1.5} />
-            <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--foreground)', letterSpacing: '-0.015em' }}>Agent Settings</span>
-          </div>
-          <button onClick={onClose} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--muted-foreground)', display: 'flex', padding: 4, borderRadius: 4, transition: 'color 0.1s' }}
-            onMouseEnter={e => (e.currentTarget.style.color = 'var(--foreground)')}
-            onMouseLeave={e => (e.currentTarget.style.color = 'var(--muted-foreground)')}
-          >
-            <X size={14} strokeWidth={1.5} />
-          </button>
+        <div className="flex shrink-0 items-center justify-between border-b border-line-soft px-5 py-4">
+          <h2 id="agent-settings-title" className="flex items-center gap-2 font-display text-[18px] font-medium tracking-tight text-ink">
+            <Settings size={16} className="text-agent-accent" strokeWidth={1.75} /> Agent Settings
+          </h2>
+          <button onClick={onClose} aria-label="Close settings" className={ghostButton}><X size={15} strokeWidth={1.75} /></button>
         </div>
 
-        <div style={{ flex: 1, overflowY: 'auto', padding: '18px', display: 'flex', flexDirection: 'column', gap: 20 }}>
+        <div className="flex flex-1 flex-col gap-6 overflow-y-auto px-5 py-5">
           {!canEditPolicy && (
-            <p role="note" className="rounded-lg border border-border bg-muted px-3 py-2 text-[11px] text-muted-foreground">
+            <p role="note" className="rounded-xl bg-paper-2 px-3.5 py-2.5 text-[12.5px] text-mute">
               Read-only — only workspace admins can change autonomy policy and integrations.
             </p>
           )}
-          <fieldset disabled={!canEditPolicy} style={{ display: 'contents' }}>
+          <fieldset disabled={!canEditPolicy} className="contents">
           <BillingSettings isAdmin={canEditPolicy} />
           <SlackSettings isAdmin={canEditPolicy} />
           <IntegrationsSettings canEdit={canEditPolicy} />
@@ -95,143 +87,75 @@ export function AgentSettings({ onClose }: { onClose: () => void }) {
           <TrackerSettings kind="linear" isAdmin={canEditPolicy} />
           <TrackerSettings kind="jira" isAdmin={canEditPolicy} />
 
-          {/* Autonomy thresholds */}
-          <div>
-            <div className="label" style={{ marginBottom: 12 }}>Autonomy Thresholds</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
-                  <span style={{ fontSize: 11, color: 'var(--foreground)', fontWeight: 500 }}>ACT minimum clarity</span>
-                  <span style={{ fontSize: 11, fontFamily: 'var(--font-mono), monospace', fontWeight: 700, color: 'var(--act)' }}>
-                    {autonomyConfig.actMinClarity}/5
-                  </span>
-                </div>
-                <input type="range" min={1} max={5} value={autonomyConfig.actMinClarity}
-                  onChange={e => setAutonomyConfig({ actMinClarity: Number(e.target.value) })}
-                  style={{ width: '100%', accentColor: 'var(--act)' }}
-                />
-                <p style={{ fontSize: 10, color: 'var(--muted-foreground)', marginTop: 3 }}>
-                  Tasks must meet this clarity score for the agent to ACT autonomously
-                </p>
-              </div>
-
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
-                  <span style={{ fontSize: 11, color: 'var(--foreground)', fontWeight: 500 }}>ASK maximum clarity</span>
-                  <span style={{ fontSize: 11, fontFamily: 'var(--font-mono), monospace', fontWeight: 700, color: 'var(--warn)' }}>
-                    {autonomyConfig.askMaxClarity}/5
-                  </span>
-                </div>
-                <input type="range" min={1} max={4} value={autonomyConfig.askMaxClarity}
-                  onChange={e => setAutonomyConfig({ askMaxClarity: Number(e.target.value) })}
-                  style={{ width: '100%', accentColor: 'var(--ask-t)' }}
-                />
-                <p style={{ fontSize: 10, color: 'var(--muted-foreground)', marginTop: 3 }}>
-                  Tasks at or below this clarity get ASK decision — agent pauses and asks you
-                </p>
-              </div>
-
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
-                  <span style={{ fontSize: 11, color: 'var(--foreground)', fontWeight: 500 }}>Escalate critical after</span>
-                  <span style={{ fontSize: 11, fontFamily: 'var(--font-mono), monospace', fontWeight: 700, color: 'var(--crit)' }}>
-                    {autonomyConfig.escalateIfCriticalUnassignedHours}h
-                  </span>
-                </div>
-                <input type="range" min={1} max={8} value={autonomyConfig.escalateIfCriticalUnassignedHours}
-                  onChange={e => setAutonomyConfig({ escalateIfCriticalUnassignedHours: Number(e.target.value) })}
-                  style={{ width: '100%', accentColor: 'var(--esc)' }}
-                />
-                <p style={{ fontSize: 10, color: 'var(--muted-foreground)', marginTop: 3 }}>
-                  If a CRITICAL task is unassigned this long, agent auto-escalates
-                </p>
-              </div>
+          <section className="border-t border-line-soft pt-6">
+            <h3 className={cn(sectionTitle, 'mb-3')}>Autonomy thresholds</h3>
+            <div className="flex flex-col gap-4">
+              {slider('ACT minimum clarity', `${autonomyConfig.actMinClarity}/5`, 'Tasks need at least this clarity for the agent to act on its own.',
+                <input type="range" min={1} max={5} value={autonomyConfig.actMinClarity} aria-label="ACT minimum clarity"
+                  onChange={e => setAutonomyConfig({ actMinClarity: Number(e.target.value) })} className={range} />)}
+              {slider('ASK maximum clarity', `${autonomyConfig.askMaxClarity}/5`, 'At or below this clarity the agent pauses and asks one question.',
+                <input type="range" min={1} max={4} value={autonomyConfig.askMaxClarity} aria-label="ASK maximum clarity"
+                  onChange={e => setAutonomyConfig({ askMaxClarity: Number(e.target.value) })} className={range} />)}
+              {slider('Escalate critical after', `${autonomyConfig.escalateIfCriticalUnassignedHours}h`, 'A critical task left unassigned this long is escalated.',
+                <input type="range" min={1} max={8} value={autonomyConfig.escalateIfCriticalUnassignedHours} aria-label="Escalate critical after"
+                  onChange={e => setAutonomyConfig({ escalateIfCriticalUnassignedHours: Number(e.target.value) })} className={range} />)}
             </div>
-          </div>
+          </section>
 
-          {/* Agent loop behavior */}
-          <div>
-            <div className="label" style={{ marginBottom: 12 }}>Agent Loop Behavior</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <section>
+            <h3 className={cn(sectionTitle, 'mb-3')}>Agent loop</h3>
+            <div className="flex flex-col gap-4">
               {[
-                { key: 'capacityBreachThreshold' as const, label: 'Rebalance above load', color: 'var(--warn)', suffix: '%', min: 70, max: 99, description: 'Agent rebalances team when any member exceeds this load' },
-                { key: 'blockedHoursThreshold' as const, label: 'Act on blocked after', color: 'var(--crit)', suffix: 'h', min: 1, max: 12, description: 'Hours a task stays blocked before agent tries to unblock it' },
-                { key: 'escNudgeHours' as const, label: 'Nudge unresolved escalation after', color: 'var(--crit)', suffix: 'h', min: 1, max: 24, description: 'Hours before agent reminds PM of an unresolved escalation' },
-                { key: 'velocityDeficitPts' as const, label: 'Velocity alert deficit', color: 'var(--warn)', suffix: 'pt', min: 2, max: 20, description: 'Points behind pace before agent posts a velocity risk alert' },
-              ].map(({ key, label, color, suffix, min, max, description }) => (
+                { key: 'capacityBreachThreshold' as const, label: 'Rebalance above load', suffix: '%', min: 70, max: 99, description: 'The agent rebalances when anyone passes this load.' },
+                { key: 'blockedHoursThreshold' as const, label: 'Act on blocked after', suffix: 'h', min: 1, max: 12, description: 'Hours a task stays blocked before the agent tries to unblock it.' },
+                { key: 'escNudgeHours' as const, label: 'Nudge unresolved escalation after', suffix: 'h', min: 1, max: 24, description: 'Hours before the agent reminds the PM about an open escalation.' },
+                { key: 'velocityDeficitPts' as const, label: 'Velocity alert deficit', suffix: 'pt', min: 2, max: 20, description: 'Points behind pace before the agent posts a velocity warning.' },
+              ].map(({ key, label, suffix, min, max, description }) => (
                 <div key={key}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
-                    <span style={{ fontSize: 11, color: 'var(--foreground)', fontWeight: 500 }}>{label}</span>
-                    <span style={{ fontSize: 11, fontFamily: 'var(--font-mono), monospace', fontWeight: 700, color }}>{autonomyConfig[key]}{suffix}</span>
-                  </div>
-                  <input type="range" min={min} max={max} value={autonomyConfig[key]}
-                    onChange={e => setAutonomyConfig({ [key]: Number(e.target.value) })}
-                    style={{ width: '100%', accentColor: color }} />
-                  <p style={{ fontSize: 10, color: 'var(--muted-foreground)', marginTop: 3 }}>{description}</p>
+                  {slider(label, `${autonomyConfig[key]}${suffix}`, description,
+                    <input type="range" min={min} max={max} value={autonomyConfig[key]} aria-label={label}
+                      onChange={e => setAutonomyConfig({ [key]: Number(e.target.value) })} className={range} />)}
                 </div>
               ))}
             </div>
-          </div>
+          </section>
 
-          {/* Never auto-assign task types */}
-          <div>
-            <div className="label" style={{ marginBottom: 6 }}>Never Auto-Assign Types</div>
-            <p style={{ fontSize: 11, color: 'var(--muted-foreground)', marginBottom: 10, lineHeight: 1.6 }}>
-              Task types the agent will always ASK before assigning — even if clarity is high.
-            </p>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+          <section>
+            <h3 className={cn(sectionTitle, 'mb-1')}>Never auto-assign</h3>
+            <p className="mb-3 text-[12.5px] leading-relaxed text-mute">Kinds of work the agent always asks about before assigning, however clear they are.</p>
+            <div className="flex flex-wrap gap-1.5">
               {(['bug', 'feature', 'spike', 'design', 'urgent', 'chore'] as TaskType[]).map(type => {
                 const active = autonomyConfig.neverAutoAssignTypes.includes(type)
                 return (
-                  <button
-                    key={type}
+                  <button key={type} aria-pressed={active}
                     onClick={() => {
                       const next = active
                         ? autonomyConfig.neverAutoAssignTypes.filter(t => t !== type)
                         : [...autonomyConfig.neverAutoAssignTypes, type]
                       setAutonomyConfig({ neverAutoAssignTypes: next })
                     }}
-                    style={{
-                      padding: '4px 10px', borderRadius: 4, cursor: 'pointer',
-                      fontSize: 11, fontWeight: 600, fontFamily: 'var(--font-sans), sans-serif',
-                      background: active ? 'var(--act-bg)' : 'var(--muted)',
-                      border: `1px solid ${active ? 'var(--act-bd)' : 'var(--border)'}`,
-                      color: active ? 'var(--act-t)' : 'var(--muted-foreground)',
-                      transition: 'all 0.12s',
-                    }}
-                  >
+                    className={cn('rounded-full px-3 py-1.5 text-[12.5px] font-medium capitalize transition-colors',
+                      active ? 'bg-ink text-paper' : 'bg-paper-2 text-ink-2 ring-1 ring-inset ring-line-soft hover:bg-paper-3')}>
                     {type}
                   </button>
                 )
               })}
             </div>
-          </div>
-
+          </section>
           </fieldset>
 
-          {/* Fix #11: manual rebalance */}
-          <fieldset disabled={!canManageTasks} style={{ display: 'contents' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 5 }}>
-              <RefreshCw size={13} style={{ color: 'var(--act)' }} strokeWidth={1.5} />
-              <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--foreground)' }}>Manual Rebalance</span>
-            </div>
-            <p style={{ fontSize: 11, color: 'var(--muted-foreground)', marginBottom: 10, lineHeight: 1.6 }}>
-              Immediately run the capacity rebalancing check. Engineers above 80% load will have their lowest-priority task reassigned to someone with headroom.
+          <fieldset disabled={!canManageTasks} className="contents">
+          <section className="border-t border-line-soft pt-6">
+            <h3 className={cn(sectionTitle, 'mb-1 flex items-center gap-2')}><RefreshCw size={15} className="text-agent-accent" strokeWidth={1.75} /> Manual rebalance</h3>
+            <p className="mb-3 text-[12.5px] leading-relaxed text-mute">
+              Run the capacity check now. Anyone above 80% load has their smallest task moved to someone with room.
             </p>
-            <button
-              onClick={handleRebalance}
-              disabled={rebalancing}
-              className="btn btn-primary"
-              style={{ width: '100%', justifyContent: 'center', gap: 6, opacity: rebalancing ? 0.7 : 1 }}
-            >
-              <RefreshCw size={11} style={{ animation: rebalancing ? 'spin 0.8s linear infinite' : 'none' }} />
+            <button onClick={handleRebalance} disabled={rebalancing} className="btn btn-primary w-full">
+              <RefreshCw size={14} className={rebalancing ? 'animate-spin' : ''} />
               {rebalancing ? 'Rebalancing…' : 'Rebalance team now'}
             </button>
-            {rebalanceResult && (
-              <p style={{ fontSize: 10, color: 'var(--ok)', marginTop: 6, fontWeight: 500, lineHeight: 1.5 }}>{rebalanceResult}</p>
-            )}
-          </div>
+            {rebalanceResult && <p className="mt-2 text-[12.5px] font-medium text-act-accent">{rebalanceResult}</p>}
+          </section>
           </fieldset>
         </div>
       </motion.div>

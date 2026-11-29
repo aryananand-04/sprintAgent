@@ -12,13 +12,13 @@ const STEPS = [
     step: 1,
     side: 'bottom' as const,   // sprint goal paragraph — full-width → below it
     title: 'Agent generated this 3 seconds after load',
-    body: 'That line below the sprint goal was written by Groq the moment the page opened — one API call, no input from you. The agent also triaged your backlog and assigned tasks before you saw anything.',
+    body: 'That line below the sprint goal summarises how the sprint is going, written when the page opened. The agent had already triaged the backlog and assigned what was clear before you arrived.',
   },
   {
     step: 2,
     side: 'bottom' as const,   // blocked column header label → below it
     title: 'Agent resolved a real blocker here',
-    body: "The 60s monitoring loop detected a task was blocked 30+ hours. It found the dependency owner was overloaded, re-assigned them to someone with headroom — not just an alert, it actually acted.",
+    body: "The agent’s regular check spotted work blocked for over a day and an overloaded owner. Within its licence it moves the work to someone with room; otherwise it suggests the move.",
   },
   {
     step: 3,

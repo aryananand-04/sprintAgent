@@ -3,6 +3,9 @@
 import { useSprintStore } from '../../store/useSprintStore'
 import { loadColor } from '../../lib/loadColor'
 import { TriageCalibration } from './TriageCalibration'
+import { cn } from '../../lib/utils'
+import { Avatar } from './Avatar'
+import { card, fine, sectionTitle, viewBody, viewHeader, viewTitle } from './styles'
 
 export function TeamUtilization() {
   const { tasks, team, escalations } = useSprintStore()
@@ -23,71 +26,67 @@ export function TeamUtilization() {
     return { member, done: done.length, inProgress: inProgress.length, blocked: blocked.length, ptsShipped, escCount, avgConf }
   })
 
+  const confCls = (c: number | null) => (c === null ? 'text-mute' : c >= 75 ? 'text-act-accent' : c >= 55 ? 'text-ask-accent' : 'text-esc-accent')
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-      <div style={{ flexShrink: 0, padding: '13px 18px', borderBottom: '1px solid var(--border)' }}>
-        <span data-feature-id="team-report-header" style={{ fontSize: 13, fontWeight: 700, color: 'var(--foreground)', letterSpacing: '-0.015em' }}>Team Utilization</span>
-        <p style={{ fontSize: 11, color: 'var(--muted-foreground)', marginTop: 3 }}>
-          Per-engineer sprint performance. Real-time from current sprint data.
-        </p>
+    <div className="flex h-full flex-col overflow-hidden">
+      <div className={viewHeader}>
+        <h1 data-feature-id="team-report-header" className={cn(viewTitle, 'mb-1')}>Team Report</h1>
+        <p className={fine}>Who’s carrying what this sprint, and how the agent’s calls have held up.</p>
       </div>
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {/* Per-member table */}
-        <div>
-          <div className="label" style={{ marginBottom: 6 }}>Engineers</div>
-          {/* Sticky header */}
-          <div style={{
-            display: 'grid', gridTemplateColumns: '1fr 40px 40px 40px 48px 48px 44px',
-            gap: 8, padding: '5px 10px', borderRadius: 4,
-            background: 'var(--muted)', fontSize: 9, fontWeight: 700,
-            textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--muted-foreground)',
-            marginBottom: 2,
-          }}>
-            <span>Engineer</span>
-            <span style={{ textAlign: 'center' }}>Done</span>
-            <span style={{ textAlign: 'center' }}>Active</span>
-            <span style={{ textAlign: 'center' }}>Blk</span>
-            <span style={{ textAlign: 'center' }}>Pts</span>
-            <span style={{ textAlign: 'center' }}>Conf.</span>
-            <span style={{ textAlign: 'center' }}>Load</span>
+      <div className={cn(viewBody, 'flex flex-col gap-6')}>
+        <section>
+          <h2 className={cn(sectionTitle, 'mb-2')}>Engineers</h2>
+          <div className={cn(card, 'overflow-hidden')}>
+            <div className="max-h-[360px] overflow-auto" tabIndex={0} role="region" aria-label="Engineers this sprint">
+              <table className="w-full min-w-[560px] border-collapse text-left text-[13px]">
+                <thead className="sticky top-0 bg-paper">
+                  <tr className="border-b border-line-soft text-[12px] text-mute">
+                    <th scope="col" className="px-4 py-2.5 font-medium">Engineer</th>
+                    <th scope="col" className="px-2 py-2.5 text-right font-medium">Done</th>
+                    <th scope="col" className="px-2 py-2.5 text-right font-medium">Active</th>
+                    <th scope="col" className="px-2 py-2.5 text-right font-medium">Blocked</th>
+                    <th scope="col" className="px-2 py-2.5 text-right font-medium">Shipped</th>
+                    <th scope="col" className="px-2 py-2.5 text-right font-medium">Confidence</th>
+                    <th scope="col" className="px-4 py-2.5 font-medium">Load</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map(({ member, done, inProgress, blocked, ptsShipped, avgConf }) => {
+                    const lc = loadColor(member.currentLoad)
+                    return (
+                      <tr key={member.id} className="border-b border-line-soft last:border-0">
+                        <th scope="row" className="px-4 py-2.5 font-normal">
+                          <div className="flex items-center gap-2.5">
+                            <Avatar member={member} size={26} />
+                            <div>
+                              <div className="font-semibold tracking-tight text-ink">{member.name}</div>
+                              <div className="text-[12px] text-mute">{member.role}</div>
+                            </div>
+                          </div>
+                        </th>
+                        <td className="px-2 py-2.5 text-right font-semibold tabular-nums text-act-accent">{done}</td>
+                        <td className="px-2 py-2.5 text-right tabular-nums text-ink">{inProgress}</td>
+                        <td className={cn('px-2 py-2.5 text-right tabular-nums', blocked > 0 ? 'font-semibold text-esc-accent' : 'text-mute')}>{blocked}</td>
+                        <td className="px-2 py-2.5 text-right tabular-nums text-ink">{ptsShipped} pt</td>
+                        <td className={cn('px-2 py-2.5 text-right tabular-nums', confCls(avgConf))}>{avgConf !== null ? `${avgConf}%` : '—'}</td>
+                        <td className="px-4 py-2.5">
+                          <div className="flex items-center gap-2">
+                            <div className="h-1.5 w-20 overflow-hidden rounded-full bg-paper-3">
+                              <div className="h-full rounded-full" style={{ background: lc, width: `${Math.min(member.currentLoad, 100)}%` }} />
+                            </div>
+                            <span className="text-[12px] font-semibold tabular-nums" style={{ color: lc }}>{member.currentLoad}%</span>
+                          </div>
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
-          {/* Scrollable rows — fits ~5 rows, scroll for the rest */}
-          <div style={{ maxHeight: 220, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 1 }}>
-            {rows.map(({ member, done, inProgress, blocked, ptsShipped, avgConf }) => {
-              const lc = loadColor(member.currentLoad)
-              return (
-                <div key={member.id} style={{
-                  display: 'grid', gridTemplateColumns: '1fr 40px 40px 40px 48px 48px 44px',
-                  gap: 8, padding: '6px 10px', borderRadius: 4,
-                  background: 'var(--card)', border: '1px solid var(--border)',
-                  fontSize: 11, color: 'var(--foreground)',
-                  alignItems: 'center',
-                }}>
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: 11, letterSpacing: '-0.01em' }}>{member.name.split(' ')[0]}</div>
-                    <div style={{ fontSize: 9, color: 'var(--muted-foreground)', marginTop: 1 }}>{member.role}</div>
-                  </div>
-                  <span style={{ textAlign: 'center', fontFamily: 'var(--font-mono), monospace', fontWeight: 700, color: 'var(--ok)' }}>{done}</span>
-                  <span style={{ textAlign: 'center', fontFamily: 'var(--font-mono), monospace', color: 'var(--foreground)' }}>{inProgress}</span>
-                  <span style={{ textAlign: 'center', fontFamily: 'var(--font-mono), monospace', color: blocked > 0 ? 'var(--crit)' : 'var(--muted-foreground)' }}>{blocked}</span>
-                  <span style={{ textAlign: 'center', fontFamily: 'var(--font-mono), monospace', fontWeight: 600, color: 'var(--act)' }}>{ptsShipped}pt</span>
-                  <span style={{ textAlign: 'center', fontFamily: 'var(--font-mono), monospace', color: avgConf ? (avgConf >= 75 ? 'var(--ok)' : avgConf >= 55 ? 'var(--warn)' : 'var(--crit)') : 'var(--muted-foreground)' }}>
-                    {avgConf !== null ? `${avgConf}%` : '—'}
-                  </span>
-                  <div>
-                    <div style={{ height: 3, borderRadius: 3, background: 'var(--muted)', overflow: 'hidden' }}>
-                      <div style={{ height: '100%', borderRadius: 3, background: lc, width: `${member.currentLoad}%` }} />
-                    </div>
-                    <div style={{ fontSize: 8, color: lc, fontFamily: 'var(--font-mono), monospace', marginTop: 2, textAlign: 'center' }}>
-                      {member.currentLoad}%
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        </div>
+        </section>
 
         <TriageCalibration />
       </div>

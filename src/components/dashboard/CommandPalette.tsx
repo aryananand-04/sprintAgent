@@ -7,6 +7,7 @@ import type { LucideIcon } from 'lucide-react'
 import { useCommandPaletteStore } from '../../store/commandPaletteStore'
 import { useSprintStore } from '../../store/useSprintStore'
 import { useCan } from '../auth/SessionProvider'
+import { cn } from '../../lib/utils'
 
 interface Command {
   id: string; label: string; subtitle?: string
@@ -86,36 +87,23 @@ export function CommandPalette() {
 
   const exec = (c: Command) => { c.action(); setIsOpen(false); setQuery('') }
 
+  const kbd = 'rounded-md bg-paper-2 px-1.5 py-0.5 font-sans text-[11px] text-mute ring-1 ring-inset ring-line-soft'
+
   return (
     <AnimatePresence>
       {isOpen && (
         <>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            onClick={() => setIsOpen(false)}
-            style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', zIndex: 60, backdropFilter: 'blur(3px)' }}
-          />
+            onClick={() => setIsOpen(false)} className="fixed inset-0 z-[60] bg-ink/30 backdrop-blur-[3px]" />
           <motion.div
             initial={{ opacity: 0, scale: 0.97, y: -10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98, y: -6 }}
             transition={{ type: 'spring', damping: 30, stiffness: 380 }}
-            style={{
-              position: 'fixed', top: '18%', left: '50%', transform: 'translateX(-50%)',
-              zIndex: 61, width: 520, maxWidth: '90vw',
-              background: 'var(--card)',
-              /* #6 — stronger border + layered shadow */
-              border: '1px solid var(--b2)',
-              borderRadius: 8,
-              boxShadow: '0 0 0 1px rgba(20, 19, 17,0.08), 0 8px 24px rgba(20, 19, 17,0.18), 0 24px 48px rgba(20, 19, 17,0.10)',
-              overflow: 'hidden',
-            }}
+            style={{ x: '-50%' }}
+            role="dialog" aria-label="Command palette"
+            className="fixed left-1/2 top-[18%] z-[61] w-[560px] max-w-[92vw] overflow-hidden rounded-2xl bg-paper shadow-lift ring-1 ring-line"
           >
-            {/* Search — #6 focus ring */}
-            <div style={{
-              display: 'flex', alignItems: 'center', gap: 10,
-              padding: '12px 14px', borderBottom: '1px solid var(--b1)',
-              background: 'var(--card)',
-            }}>
-              {/* #11 — strokeWidth 1.5 */}
-              <Search size={14} style={{ color: 'var(--t2)', flexShrink: 0 }} strokeWidth={1.5} />
+            <div className="flex items-center gap-3 border-b border-line-soft px-4 py-3.5">
+              <Search size={16} className="shrink-0 text-mute" strokeWidth={1.75} />
               <input ref={inputRef} value={query} onChange={e => { setQuery(e.target.value); setSel(0) }}
                 onKeyDown={e => {
                   if (e.key === 'Escape') { setIsOpen(false); return }
@@ -124,63 +112,35 @@ export function CommandPalette() {
                   if (e.key === 'Enter' && filtered[sel]) { e.preventDefault(); exec(filtered[sel]) }
                 }}
                 placeholder="Search views, actions, tasks…"
-                style={{
-                  flex: 1, background: 'transparent', border: 'none',
-                  /* #6 — visible focus ring */
-                  outline: 'none',
-                  fontSize: 14, color: 'var(--t1)',
-                  fontFamily: 'var(--font-sans), sans-serif',
-                }}
+                aria-label="Search commands"
+                className="flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-mute"
               />
-              <kbd style={{
-                fontFamily: 'var(--font-mono), monospace', fontSize: 10, padding: '2px 6px',
-                borderRadius: 4, background: 'var(--s2)', border: '1px solid var(--b2)', color: 'var(--t3)', flexShrink: 0,
-              }}>esc</kbd>
+              <kbd className={kbd}>esc</kbd>
             </div>
 
-            {/* Results */}
-            <div ref={listRef} style={{ maxHeight: 340, overflowY: 'auto', padding: '4px 0' }}>
+            <div ref={listRef} className="max-h-[360px] overflow-y-auto p-1.5">
               {filtered.length === 0 ? (
-                <div style={{ padding: '28px 16px', textAlign: 'center', fontSize: 12, color: 'var(--t3)' }}>
-                  No results for &quot;<span style={{ color: 'var(--t2)' }}>{query}</span>&quot;
+                <div className="px-4 py-8 text-center text-[13px] text-mute">
+                  No results for &quot;<span className="text-ink-2">{query}</span>&quot;
                 </div>
               ) : grouped.map(([g, cmds]) => (
                 <div key={g}>
-                  <div style={{
-                    padding: '8px 14px 3px',
-                    fontSize: 10, fontWeight: 700, textTransform: 'uppercase',
-                    letterSpacing: '0.10em', color: 'var(--t3)',
-                  }}>{GROUP_LABELS[g]}</div>
+                  <div className="px-3 pb-1 pt-2.5 text-[12px] font-medium text-mute">{GROUP_LABELS[g]}</div>
                   {cmds.map(cmd => {
                     const Icon = cmd.icon
                     const idx = filtered.indexOf(cmd)
                     const isSel = idx === sel
                     return (
                       <button key={cmd.id} data-sel={isSel} onClick={() => exec(cmd)} onMouseEnter={() => setSel(idx)}
-                        style={{
-                          width: '100%', display: 'flex', alignItems: 'center', gap: 10,
-                          padding: '7px 14px', cursor: 'pointer', textAlign: 'left',
-                          /* #6 — selected row uses act-bg + left accent stripe */
-                          background: isSel ? 'color-mix(in srgb, var(--act) 6%, transparent)' : 'transparent',
-                          borderLeft: isSel ? '3px solid var(--act)' : '3px solid transparent',
-                          paddingLeft: isSel ? 11 : 14,
-                          border: 'none', transition: 'background 0.08s, border-color 0.08s',
-                        }}
-                      >
-                        <div style={{
-                          flexShrink: 0, width: 24, height: 24, borderRadius: 4,
-                          background: isSel ? 'var(--act-bg)' : 'var(--s2)',
-                          border: `1px solid ${isSel ? 'var(--act-bd)' : 'var(--b1)'}`,
-                          display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        }}>
-                          {/* #11 — strokeWidth 1.5 */}
-                          <Icon size={12} style={{ color: isSel ? 'var(--act-t)' : 'var(--t2)' }} strokeWidth={1.5} />
+                        className={cn('flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors', isSel && 'bg-paper-2')}>
+                        <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-lg', isSel ? 'bg-ink text-paper' : 'bg-paper-2 text-ink-2 ring-1 ring-inset ring-line-soft')}>
+                          <Icon size={14} strokeWidth={1.75} />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <div className={cn('truncate text-[13.5px] tracking-[-0.008em]', isSel ? 'font-semibold text-ink' : 'font-medium text-ink-2')}>{cmd.label}</div>
+                          {cmd.subtitle && <div className="text-[12px] text-mute">{cmd.subtitle}</div>}
                         </div>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: 12, fontWeight: isSel ? 600 : 500, color: isSel ? 'var(--t1)' : 'var(--t2)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', letterSpacing: '-0.008em' }}>{cmd.label}</div>
-                          {cmd.subtitle && <div style={{ fontSize: 10, color: 'var(--t3)', marginTop: 1 }}>{cmd.subtitle}</div>}
-                        </div>
-                        {isSel && <CornerDownLeft size={11} style={{ color: 'var(--act-t)', flexShrink: 0 }} strokeWidth={1.5} />}
+                        {isSel && <CornerDownLeft size={14} className="shrink-0 text-mute" strokeWidth={1.75} />}
                       </button>
                     )
                   })}
@@ -188,14 +148,11 @@ export function CommandPalette() {
               ))}
             </div>
 
-            {/* Footer */}
-            <div style={{ padding: '7px 14px', borderTop: '1px solid var(--b0)', display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div className="flex items-center gap-4 border-t border-line-soft px-4 py-2.5">
               {[['↑↓', 'navigate'], ['↵', 'select'], ['esc', 'close']].map(([k, l]) => (
-                <span key={k} style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 10, color: 'var(--t3)' }}>
-                  <kbd style={{ fontFamily: 'monospace', padding: '1px 4px', borderRadius: 3, background: 'var(--s2)', border: '1px solid var(--b1)' }}>{k}</kbd> {l}
-                </span>
+                <span key={k} className="flex items-center gap-1.5 text-[12px] text-mute"><kbd className={kbd}>{k}</kbd> {l}</span>
               ))}
-              <span style={{ marginLeft: 'auto', fontSize: 10, color: 'var(--t3)', fontVariantNumeric: 'tabular-nums' }}>{filtered.length}</span>
+              <span className="ml-auto text-[12px] tabular-nums text-mute">{filtered.length}</span>
             </div>
           </motion.div>
         </>

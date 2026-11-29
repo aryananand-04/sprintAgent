@@ -2,10 +2,12 @@
 // SPDX-FileCopyrightText: 2026 Akchhya Singh & Aryan Anand
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { BarChart2, Users, Target, Briefcase, AlertCircle, CheckCircle, Coffee, Copy, Check } from 'lucide-react'
+import { Users, Target, Briefcase, AlertCircle, CheckCircle, Coffee, Copy, Check } from 'lucide-react'
 import { useSprintStore } from '../../store/useSprintStore'
 import { generateBriefings } from '../../logic/briefing'
 import { generateBriefingSummary } from '../../services/briefingAI'
+import { cn } from '../../lib/utils'
+import { TONE_PILL, TONE_SURFACE, TONE_TEXT, card, fine, pill, sectionTitle, viewBody, viewHeader, viewTitle } from './styles'
 
 const TAB_CONFIG = {
   team:    { icon: Users,     label: 'Team',    fullLabel: 'Team Brief',    description: 'Operational status for the engineering team' },
@@ -15,9 +17,28 @@ const TAB_CONFIG = {
 }
 
 const SEV_CONFIG = {
-  ok:       { icon: CheckCircle,  color: 'var(--ok)',   bg: 'rgba(47,158,111,0.07)',  bd: 'rgba(47,158,111,0.16)' },
-  warn:     { icon: AlertCircle,  color: 'var(--warn)', bg: 'rgba(160,120,48,0.07)',  bd: 'rgba(160,120,48,0.16)' },
-  critical: { icon: AlertCircle,  color: 'var(--crit)', bg: 'rgba(185,64,64,0.07)',   bd: 'rgba(185,64,64,0.16)' },
+  ok:       { icon: CheckCircle, tone: 'act' as const },
+  warn:     { icon: AlertCircle, tone: 'ask' as const },
+  critical: { icon: AlertCircle, tone: 'esc' as const },
+}
+
+/** Renders the Slack-flavoured standup text (*bold*, _italic_) as readable lines. */
+function StandupLine({ line }: { line: string }) {
+  const plain = line.replace(/\*/g, '')
+  if (line === '') return <div className="h-2" />
+  if (line.includes('_Generated')) return <div className="mt-2 text-[12px] italic text-mute">{line.replace(/_/g, '')}</div>
+  if (line.startsWith('*') && line.endsWith(')')) return <div className="mt-3 text-[13.5px] font-semibold text-ink">{plain}</div>
+  if (line.startsWith('*')) return <div className="mt-1 text-[13.5px] font-semibold text-ink">{plain}</div>
+  const t = line.trim()
+  const tone = t.startsWith('Blocked:') || t.includes('blocked') ? 'text-esc-accent'
+    : t.startsWith('Yesterday:') ? 'text-act-accent'
+    : t.startsWith('Today:') ? 'text-agent-accent'
+    : t.startsWith('→') ? 'text-ask-accent' : null
+  if (tone) {
+    const [head, ...rest] = t.split(':')
+    return <div className="pl-3 text-[13px] leading-relaxed text-ink-2">{rest.length && !t.startsWith('→') ? <><span className={cn('font-semibold', tone)}>{head}:</span>{rest.join(':')}</> : <span className={tone}>{t}</span>}</div>
+  }
+  return <div className="text-[13px] leading-relaxed text-ink-2">{line}</div>
 }
 
 function StandupTab() {
@@ -43,52 +64,21 @@ function StandupTab() {
 
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 12, gap: 8 }}>
+      <div className="mb-3 flex items-start justify-between gap-2">
         <div>
-          <div className="label" style={{ marginBottom: 3 }}>Daily Standup Digest</div>
-          <p style={{ fontSize: 10, color: 'var(--t3)' }}>Agent-generated. Paste directly into Slack.</p>
+          <h2 className={sectionTitle}>Daily standup</h2>
+          <p className={fine}>Written by the agent from what happened. Paste it into Slack, or let the agent post it at 9.</p>
         </div>
-        <button
-          onClick={handleCopy}
-          className="btn btn-secondary"
-          style={{
-            gap: 5, flexShrink: 0,
-            color: copied ? 'var(--ok)' : undefined,
-            borderColor: copied ? 'rgba(47,158,111,0.22)' : undefined,
-          }}
-        >
-          {copied ? <Check size={10} /> : <Copy size={10} />}
+        <button onClick={handleCopy} className={cn('btn btn-secondary shrink-0', copied && '!text-act-accent')}>
+          {copied ? <Check size={13} /> : <Copy size={13} />}
           {copied ? 'Copied!' : 'Copy'}
         </button>
       </div>
-
-      <div style={{
-        borderRadius: 7, background: 'var(--s2)', border: '1px solid var(--b1)',
-        padding: '14px 16px',
-        fontFamily: 'var(--font-mono), monospace', fontSize: 11, lineHeight: 1.7,
-      }}>
-        {lines.map((line, i) => {
-          const isHeader = line.startsWith('*Sprint Agent') || line.startsWith('*Per-engineer') || line.startsWith('*Sprint health') || line.startsWith('*Decisions')
-          const isMemberName = line.startsWith('*') && !isHeader && line.endsWith(')')
-          const isBlank = line === ''
-          const isArrow = line.trim().startsWith('→')
-          const isFooter = line.includes('_Generated')
-
-          if (isBlank) return <div key={i} style={{ height: 6 }} />
-          if (isHeader) return <div key={i} style={{ color: 'var(--t1)', fontWeight: 600, marginTop: 4 }}>{line.replace(/\*/g, '')}</div>
-          if (isMemberName) return <div key={i} style={{ color: 'var(--act-t)', fontWeight: 600, marginTop: 8 }}>{line.replace(/\*/g, '')}</div>
-          if (isArrow) return <div key={i} style={{ color: 'var(--ask-t)', paddingLeft: 8 }}>{line}</div>
-          if (isFooter) return <div key={i} style={{ color: 'var(--t3)', marginTop: 8, fontStyle: 'italic' }}>{line.replace(/_/g, '')}</div>
-          if (line.includes('Done:')) return <div key={i} style={{ color: 'var(--ok)', paddingLeft: 8 }}>{line}</div>
-          if (line.includes('Blocked:')) return <div key={i} style={{ color: 'var(--crit)', paddingLeft: 8 }}>{line}</div>
-          if (line.includes('In progress:')) return <div key={i} style={{ color: 'var(--act-t)', paddingLeft: 8 }}>{line}</div>
-          return <div key={i} style={{ color: 'var(--t2)' }}>{line}</div>
-        })}
+      <div className={cn(card, 'px-5 py-4')}>
+        {lines.map((line, i) => <StandupLine key={i} line={line} />)}
       </div>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 10, fontSize: 10, color: 'var(--t3)' }}>
-        <div className="live-dot" />
-        Refreshes automatically as sprint state changes
+      <div className="mt-3 flex items-center gap-2 text-[12px] text-mute">
+        <span className="live-dot" /> Refreshes as the sprint changes
       </div>
     </div>
   )
@@ -128,27 +118,17 @@ export function BriefingPanel() {
   }, [activeTab, summaries])
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-      {/* Header */}
-      <div style={{ flexShrink: 0, padding: '13px 18px', borderBottom: '1px solid var(--b0)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 3 }}>
-          <BarChart2 size={13} style={{ color: 'var(--act)' }} />
-          <span data-feature-id="briefings-header" style={{ fontSize: 13, fontWeight: 700, color: 'var(--t1)', letterSpacing: '-0.015em' }}>Briefings</span>
-        </div>
-        <p style={{ fontSize: 11, color: 'var(--t3)' }}>Agent-generated briefings, tailored by role.</p>
-
-        {/* Tabs — underline pattern */}
-        <div className="tab-bar" style={{ marginTop: 12 }}>
+    <div className="flex h-full flex-col overflow-hidden">
+      <div className={cn(viewHeader, 'pb-0')}>
+        <h1 data-feature-id="briefings-header" className={cn(viewTitle, 'mb-1')}>Briefings</h1>
+        <p className={fine}>The same sprint, told the way each person needs it.</p>
+        <div className="tab-bar mt-3 !border-0" role="tablist">
           {(Object.entries(TAB_CONFIG) as [keyof typeof TAB_CONFIG, typeof TAB_CONFIG[keyof typeof TAB_CONFIG]][]).map(([key, cfg]) => {
             const Icon = cfg.icon
             const isActive = activeTab === key
             return (
-              <button
-                key={key}
-                onClick={() => setActiveTab(key)}
-                className={`tab-item${isActive ? ' tab-item-active' : ''}`}
-              >
-                <Icon size={10} />
+              <button key={key} role="tab" aria-selected={isActive} onClick={() => setActiveTab(key)} className={cn('tab-item !text-[13px]', isActive && 'tab-item-active')}>
+                <Icon size={14} />
                 {cfg.label}
               </button>
             )
@@ -156,90 +136,54 @@ export function BriefingPanel() {
         </div>
       </div>
 
-      {/* Content */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '14px 18px' }}>
+      <div className={viewBody}>
         <AnimatePresence mode="wait">
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 7 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.18 }}
-          >
+          <motion.div key={activeTab} initial={{ opacity: 0, y: 7 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.18 }} className="max-w-3xl">
             {activeTab === 'standup' ? (
               <StandupTab />
             ) : activeBrief ? (
               <>
-                {/* Summary — AI-generated if available, else deterministic */}
-                <div style={{ marginBottom: 14 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 6 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <div className="label">{TAB_CONFIG[activeTab].description}</div>
-                      {(aiSummary || aiLoading) && (
-                        <span style={{ fontSize: 9, fontWeight: 700, padding: '1px 5px', borderRadius: 3, background: 'var(--act-bg)', border: '1px solid var(--act-bd)', color: 'var(--act-t)', letterSpacing: '0.05em' }}>
-                          AI
-                        </span>
-                      )}
+                <div className={cn(card, 'mb-4 p-5')}>
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <h2 className={sectionTitle}>{TAB_CONFIG[activeTab].description}</h2>
+                      {(aiSummary || aiLoading) && <span className={cn(pill, 'font-semibold', TONE_PILL.agent)}>AI</span>}
                     </div>
-                    {/* Fix #6: copy button */}
                     {!aiLoading && (
-                      <button
-                        onClick={handleCopyBrief}
-                        className="btn btn-secondary"
-                        style={{ gap: 4, padding: '3px 8px', fontSize: 10, flexShrink: 0, color: copied ? 'var(--ok)' : undefined, borderColor: copied ? 'rgba(47,158,111,0.22)' : undefined }}
-                      >
-                        {copied ? <Check size={9} /> : <Copy size={9} />}
+                      <button onClick={handleCopyBrief} className={cn('btn btn-secondary !h-8 shrink-0 !text-[12.5px]', copied && '!text-act-accent')}>
+                        {copied ? <Check size={13} /> : <Copy size={13} />}
                         {copied ? 'Copied!' : 'Copy'}
                       </button>
                     )}
                   </div>
                   {aiLoading ? (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 5, paddingBottom: 12, borderBottom: '1px solid var(--b1)' }}>
-                      {[80, 65, 45].map((w, i) => <div key={i} className="skeleton" style={{ height: 10, width: `${w}%` }} />)}
+                    <div className="flex flex-col gap-1.5">
+                      {[80, 65, 45].map((w, i) => <div key={i} className="skeleton h-2.5" style={{ width: `${w}%` }} />)}
                     </div>
                   ) : (
-                    <p style={{ fontSize: 12, color: 'var(--t1)', lineHeight: 1.65, borderBottom: '1px solid var(--b1)', paddingBottom: 12 }}>
-                      {aiSummary || activeBrief.summary}
-                    </p>
+                    <p className="text-[14px] leading-relaxed text-ink">{aiSummary || activeBrief.summary}</p>
                   )}
                 </div>
 
-                {/* Items — divide-y pattern, no card-on-card */}
-                <div>
+                <div className="flex flex-col gap-2">
                   {activeBrief.items.map((item, i) => {
-                    const severity = item.severity ?? 'ok'
-                    const sev = SEV_CONFIG[severity]
+                    const sev = SEV_CONFIG[item.severity ?? 'ok']
                     const SevIcon = sev.icon
                     return (
-                      <motion.div
-                        key={i}
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: i * 0.04 }}
-                        style={{
-                          display: 'flex', alignItems: 'flex-start', gap: 10,
-                          padding: '10px 0',
-                          borderBottom: i < activeBrief.items.length - 1 ? '1px solid var(--b0)' : 'none',
-                          borderLeft: `3px solid ${sev.color}`,
-                          paddingLeft: 10,
-                        }}
-                      >
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginBottom: 3 }}>
-                            {/* #7 — severity icon + label together, icon slightly larger */}
-                            <SevIcon size={10} style={{ color: sev.color, flexShrink: 0 }} strokeWidth={2} />
-                            <span style={{ fontSize: 10, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.10em', color: sev.color }}>{item.label}</span>
-                          </div>
-                          <p style={{ fontSize: 11, color: 'var(--t2)', lineHeight: 1.6 }}>{item.value}</p>
+                      <motion.div key={i} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }}
+                        className={cn('flex items-start gap-3 rounded-xl px-4 py-3', TONE_SURFACE[sev.tone])}>
+                        <SevIcon size={15} className={cn('mt-0.5 shrink-0', TONE_TEXT[sev.tone])} strokeWidth={2} />
+                        <div className="min-w-0 flex-1">
+                          <div className={cn('mb-0.5 text-[13px] font-semibold', TONE_TEXT[sev.tone])}>{item.label}</div>
+                          <p className="text-[13px] leading-relaxed text-ink-2">{item.value}</p>
                         </div>
                       </motion.div>
                     )
                   })}
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 5, marginTop: 14, fontSize: 10, color: 'var(--t3)' }}>
-                  <div className="live-dot" />
-                  Updated in real-time
+                <div className="mt-4 flex items-center gap-2 text-[12px] text-mute">
+                  <span className="live-dot" /> Updated as things change
                 </div>
               </>
             ) : null}

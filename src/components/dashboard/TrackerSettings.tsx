@@ -35,15 +35,15 @@ export function TrackerSettings({ kind, isAdmin }: { kind: Kind; isAdmin: boolea
 
   return (
     <div>
-      <p className="mb-1 text-xs font-bold text-foreground">{c.title}</p>
-      <p className="mb-2 text-[11px] leading-relaxed text-muted-foreground">{c.help}</p>
+      <p className="mb-1 text-[14px] font-semibold tracking-tight text-ink">{c.title}</p>
+      <p className="mb-2 text-[12.5px] leading-relaxed text-mute">{c.help}</p>
       {conn ? (
-        <p className="mb-2 text-[11px] font-mono text-foreground">Connected: {conn.name}</p>
+        <p className="mb-2 text-[12.5px] tabular-nums text-ink">Connected: {conn.name}</p>
       ) : status && !status.configured ? (
-        <p className="mb-2 text-[11px] text-muted-foreground">{c.title} isn’t set up on this server yet.</p>
+        <p className="mb-2 text-[12.5px] text-mute">{c.title} isn’t set up on this server yet.</p>
       ) : null}
       {conn && (
-        <label className="mb-2 flex items-start gap-2 text-[11px] leading-relaxed text-foreground">
+        <label className="mb-2 flex items-start gap-2 text-[12.5px] leading-relaxed text-ink">
           <input type="checkbox" className="mt-0.5" disabled={!isAdmin || busy} checked={conn.write_back} onChange={(e) => toggle(e.target.checked)} />
           <span>Post triage back to {c.where}: a <span className="font-mono">sprint-agent</span> label on each new or re-triaged issue, and the agent’s question as a comment on ASK issues (once per issue). Everyone who can see the issue will see these.</span>
         </label>

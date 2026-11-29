@@ -143,10 +143,9 @@ export function TourHint({ step, title, body, side = 'bottom' }: TourHintProps) 
         overflow: 'hidden',   // hard clip — nothing bleeds out
 
         zIndex: 99999,
-        background:   'var(--card)',
-        border:       '1.5px solid var(--act)',
-        borderRadius: 10,
-        boxShadow:    '0 12px 40px rgba(0,0,0,0.22), 0 0 0 4px color-mix(in srgb, var(--act) 8%, transparent)',
+        background:   'var(--paper)',
+        borderRadius: 16,
+        boxShadow:    'var(--shadow-lift), 0 0 0 1.5px var(--agent-accent), 0 0 0 6px color-mix(in srgb, var(--agent-accent) 12%, transparent)',
         pointerEvents: 'auto',
 
         // Use position:relative so children with position:absolute work
@@ -164,27 +163,16 @@ export function TourHint({ step, title, body, side = 'bottom' }: TourHintProps) 
         alignItems: 'center',
         justifyContent: 'space-between',
       }}>
-        <span style={{
-          fontSize: 9, fontWeight: 900, letterSpacing: '0.09em', textTransform: 'uppercase',
-          fontFamily: 'var(--font-mono), monospace',
-          padding: '2px 6px', borderRadius: 4,
-          background: 'var(--act-bg)', border: '1px solid var(--act-bd)', color: 'var(--act-t)',
-          lineHeight: 1.5,
-        }}>
+        <span className="rounded-full bg-agent-tint px-2 py-0.5 text-[11.5px] font-semibold tabular-nums text-agent-accent">
           {singleMode ? 'Feature' : `${step} / ${TOTAL_STEPS}`}
         </span>
         <button
           onClick={() => end()}
           aria-label="End tour"
-          style={{
-            background: 'transparent', border: 'none', cursor: 'pointer',
-            color: 'var(--muted-foreground)', display: 'flex', padding: 3, borderRadius: 4,
-          }}
-          onMouseEnter={e => (e.currentTarget.style.color = 'var(--foreground)')}
-          onMouseLeave={e => (e.currentTarget.style.color = 'var(--muted-foreground)')}
+          className="flex rounded-md p-1 text-mute transition-colors hover:bg-paper-2 hover:text-ink"
           title="Exit tour"
         >
-          <X size={12} strokeWidth={1.5} />
+          <X size={14} strokeWidth={1.75} />
         </button>
       </div>
 
@@ -196,8 +184,8 @@ export function TourHint({ step, title, body, side = 'bottom' }: TourHintProps) 
         right: PAD,
         height: 18,             // 1 line; all titles fit in 1 line
         overflow: 'hidden',
-        fontSize: 12, fontWeight: 700, color: 'var(--foreground)',
-        letterSpacing: '-0.01em', lineHeight: '18px',
+        fontSize: 14, fontWeight: 600, color: 'var(--ink)',
+        letterSpacing: '-0.015em', lineHeight: '18px',
         whiteSpace: 'nowrap', textOverflow: 'ellipsis',
       }}>
         {title}
@@ -214,7 +202,7 @@ export function TourHint({ step, title, body, side = 'bottom' }: TourHintProps) 
         // Soft fade so clipped text looks deliberate, not cut off
         WebkitMaskImage: 'linear-gradient(to bottom, black 60%, transparent 100%)',
         maskImage:        'linear-gradient(to bottom, black 60%, transparent 100%)',
-        fontSize: 11, color: 'var(--muted-foreground)', lineHeight: 1.65,
+        fontSize: 12.5, color: 'var(--ink-2)', lineHeight: 1.6,
       }}>
         {body}
       </div>
@@ -231,9 +219,9 @@ export function TourHint({ step, title, body, side = 'bottom' }: TourHintProps) 
         gap: PBR_GAP,
       }}>
         {/* Progress bar — hidden in single-step mode */}
-        <div style={{ height: PBR_H, background: singleMode ? 'transparent' : 'var(--muted)', borderRadius: 2, overflow: 'hidden' }}>
+        <div style={{ height: PBR_H, background: singleMode ? 'transparent' : 'var(--paper-3)', borderRadius: 999, overflow: 'hidden' }}>
           {!singleMode && <div style={{
-            height: '100%', background: 'var(--act)', borderRadius: 2,
+            height: '100%', background: 'var(--agent-accent)', borderRadius: 999,
             width: `${(step / TOTAL_STEPS) * 100}%`,
             transition: 'width 0.3s ease',
           }} />}
@@ -245,7 +233,7 @@ export function TourHint({ step, title, body, side = 'bottom' }: TourHintProps) 
             <button
               onClick={() => prev(nav)}
               className="btn btn-secondary"
-              style={{ flex: 1, height: BTN_H, padding: '0 8px', fontSize: 11, gap: 4, justifyContent: 'center' }}
+              style={{ flex: 1, height: BTN_H, padding: '0 8px', fontSize: 12.5 }}
             >
               <ArrowLeft size={10} strokeWidth={2} /> Back
             </button>
@@ -254,8 +242,7 @@ export function TourHint({ step, title, body, side = 'bottom' }: TourHintProps) 
             onClick={() => singleMode ? end() : next(nav)}
             className="btn btn-primary"
             style={{
-              flex: 2, height: BTN_H, padding: '0 10px', fontSize: 11,
-              gap: 4, justifyContent: 'center',
+              flex: 2, height: BTN_H, padding: '0 10px', fontSize: 12.5,
               whiteSpace: 'nowrap', overflow: 'hidden',
             }}
           >

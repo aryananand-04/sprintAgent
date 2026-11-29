@@ -28,19 +28,19 @@ export function SlackSettings({ isAdmin }: { isAdmin: boolean }) {
 
   return (
     <div>
-      <p className="mb-1 flex items-center gap-1.5 text-xs font-bold text-foreground"><SlackIcon size={13} strokeWidth={1.5} /> Slack app</p>
-      <p className="mb-2 text-[11px] leading-relaxed text-muted-foreground">
+      <p className="mb-1 flex items-center gap-1.5 text-[14px] font-semibold tracking-tight text-ink"><SlackIcon size={13} strokeWidth={1.5} /> Slack app</p>
+      <p className="mb-2 text-[12.5px] leading-relaxed text-mute">
         Escalations and the standup arrive in a channel you pick, with a button to resolve escalations there. Contributors can file work with <span className="font-mono">/sprint</span> or by mentioning the app. Installing replaces a pasted Slack webhook.
       </p>
       {inst ? (
-        <p className="mb-2 text-[11px] font-mono text-foreground">
+        <p className="mb-2 text-[12.5px] tabular-nums text-ink">
           Connected: {inst.team_name}{inst.channel_name ? ` · ${inst.channel_name}` : ''}
         </p>
       ) : status && !status.configured ? (
-        <p className="mb-2 text-[11px] text-muted-foreground">The Slack app isn’t set up on this server yet.</p>
+        <p className="mb-2 text-[12.5px] text-mute">The Slack app isn’t set up on this server yet.</p>
       ) : null}
       {inst && (
-        <label className="mb-2 flex items-start gap-2 text-[11px] leading-relaxed text-foreground">
+        <label className="mb-2 flex items-start gap-2 text-[12.5px] leading-relaxed text-ink">
           <input type="checkbox" className="mt-0.5" disabled={!isAdmin || busy} checked={inst.dm_briefings} onChange={(e) => toggleDms(e.target.checked)} />
           <span>Send each person a short DM at 9am with their own work and any question waiting on them. People with nothing on their plate get nothing.</span>
         </label>

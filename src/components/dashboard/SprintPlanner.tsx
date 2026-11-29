@@ -2,10 +2,13 @@
 // SPDX-FileCopyrightText: 2026 Akchhya Singh & Aryan Anand
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Sparkles, CheckCircle, Plus, Wand2, RotateCcw } from 'lucide-react'
+import { Sparkles, CheckCircle, Plus, RotateCcw } from 'lucide-react'
 import { useSprintStore } from '../../store/useSprintStore'
 import type { Task, UrgencyLevel, TaskType } from '../../types'
 import { prompt as ask } from '../../lib/llm'
+import { cn } from '../../lib/utils'
+import { Avatar } from './Avatar'
+import { TONE_PILL, card, field, fine, neutralPill, pill, sectionTitle, viewBody, viewHeader, viewTitle } from './styles'
 
 const PLANNER_PROMPT = (brief: string, team: string, sprint: string) => `
 You are a senior PM generating a sprint backlog. Think carefully before generating tasks.
@@ -57,10 +60,6 @@ interface GeneratedTask {
   rationale: string
 }
 
-const TYPE_COLOR: Record<string, string> = {
-  bug: 'var(--crit)', feature: 'var(--act)', spike: 'var(--warn)',
-  design: 'var(--ok)', chore: 'var(--muted-foreground)',
-}
 
 export function SprintPlanner() {
   const { sprint, team, importTasks, addFeedEvent } = useSprintStore()
@@ -149,150 +148,91 @@ export function SprintPlanner() {
   const remaining = sprint.committedPoints - sprint.completedPoints
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
-      {/* Header */}
-      <div style={{ flexShrink: 0, padding: '13px 18px', borderBottom: '1px solid var(--border)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 3 }}>
-          <Wand2 size={13} style={{ color: 'var(--act)' }} strokeWidth={1.5} />
-          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--foreground)', letterSpacing: '-0.015em' }}>Sprint Planner</span>
-        </div>
-        <p style={{ fontSize: 11, color: 'var(--muted-foreground)' }}>
-          Describe what you want to ship. Agent generates a full prioritized backlog.
-        </p>
+    <div className="flex h-full flex-col overflow-hidden">
+      <div className={viewHeader}>
+        <h1 className={cn(viewTitle, 'mb-1')}>Sprint Planner</h1>
+        <p className={fine}>Describe what you want to ship. The agent drafts a prioritized backlog you can review before anything is created.</p>
       </div>
 
-      <div style={{ flex: 1, overflowY: 'auto', padding: '14px 18px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-        {/* Input */}
-        <div>
-          <div className="label" style={{ marginBottom: 8 }}>Product Brief</div>
+      <div className={cn(viewBody, 'flex flex-col gap-5')}>
+        <section className={cn(card, 'max-w-3xl p-4')}>
+          <label className="mb-2 block text-[14px] font-semibold tracking-tight text-ink" htmlFor="planner-brief">Product brief</label>
           <textarea
+            id="planner-brief"
             value={brief}
             onChange={e => setBrief(e.target.value)}
             onKeyDown={e => { if (e.key === 'Enter' && e.metaKey) handleGenerate() }}
             placeholder={'e.g. "Ship redesigned checkout with promo codes, Apple Pay, and mobile-optimized flow by end of sprint"'}
             rows={4}
-            style={{
-              width: '100%', resize: 'none', outline: 'none',
-              background: 'var(--card)', border: '1px solid var(--border)',
-              borderRadius: 6, padding: '10px 12px',
-              fontSize: 12, color: 'var(--foreground)',
-              fontFamily: 'var(--font-sans), sans-serif', lineHeight: 1.6,
-              transition: 'border-color 0.12s, box-shadow 0.12s',
-            }}
-            onFocus={e => { e.currentTarget.style.borderColor = 'var(--act)'; e.currentTarget.style.boxShadow = '0 0 0 3px var(--act-bg)' }}
-            onBlur={e => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.boxShadow = 'none' }}
+            className={cn(field, 'resize-none bg-paper-2 px-3.5 py-3 text-[14px] leading-relaxed')}
           />
-          <button
-            onClick={handleGenerate}
-            disabled={!brief.trim() || generating}
-            className={brief.trim() && !generating ? 'btn btn-primary' : 'btn btn-secondary'}
-            style={{ marginTop: 8, width: '100%', justifyContent: 'center', gap: 7 }}
-          >
+          <button onClick={handleGenerate} disabled={!brief.trim() || generating} className="btn btn-primary mt-3 w-full">
             {generating ? (
               <>
-                <motion.div animate={{ rotate: 360 }} transition={{ duration: 0.9, repeat: Infinity, ease: 'linear' }}>
-                  <Sparkles size={13} />
-                </motion.div>
+                <motion.span animate={{ rotate: 360 }} transition={{ duration: 0.9, repeat: Infinity, ease: 'linear' }} className="inline-flex"><Sparkles size={14} /></motion.span>
                 Generating backlog…
               </>
             ) : (
-              <><Sparkles size={13} /> Generate Backlog<span style={{ fontSize: 10, opacity: 0.6 }}>⌘↵</span></>
+              <><Sparkles size={14} /> Generate Backlog <span className="text-[11px] opacity-60">⌘↵</span></>
             )}
           </button>
-          {error && <p style={{ fontSize: 11, color: 'var(--crit)', marginTop: 6 }}>{error}</p>}
-        </div>
+          {error && <p className="mt-2 text-[12.5px] text-esc-accent">{error}</p>}
+        </section>
 
-        {/* Generated tasks */}
         <AnimatePresence>
           {generated.length > 0 && !done && (
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-              {/* Summary bar */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-                <div className="label">{generated.length} tasks · {totalPts}pt total</div>
-                <span style={{
-                  fontSize: 10, fontWeight: 600, padding: '2px 8px', borderRadius: 10,
-                  background: totalPts > remaining ? 'var(--esc-bg)' : 'var(--act-bg)',
-                  color: totalPts > remaining ? 'var(--esc-t)' : 'var(--act-t)',
-                  border: `1px solid ${totalPts > remaining ? 'var(--esc-bd)' : 'var(--act-bd)'}`,
-                  fontFamily: 'var(--font-mono), monospace',
-                }}>
-                  {remaining}pt capacity remaining
-                </span>
+            <motion.section initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="max-w-3xl">
+              <div className="mb-2 flex items-center justify-between">
+                <h2 className={sectionTitle}>{generated.length} tasks <span className="font-normal text-mute">· {totalPts} pt total</span></h2>
+                <span className={cn(pill, 'font-semibold tabular-nums', totalPts > remaining ? TONE_PILL.esc : TONE_PILL.act)}>{remaining} pt capacity left</span>
               </div>
 
-              {/* Task list */}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 12 }}>
+              <div className="mb-3 flex flex-col gap-1.5">
                 {generated.map((task, i) => {
                   const member = task.suggestedAssigneeName
                     ? team.find(m => m.name.toLowerCase().startsWith(task.suggestedAssigneeName!.toLowerCase()))
                     : null
                   return (
-                    <motion.div key={i}
-                      initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.05 }}
-                      style={{
-                        padding: '10px 12px', borderRadius: 6,
-                        background: 'var(--card)', border: '1px solid var(--border)',
-                        boxShadow: '0 1px 3px rgba(20, 19, 17,0.06)',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3 }}>
-                            <span style={{ fontSize: 9, fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.06em', color: TYPE_COLOR[task.type] ?? 'var(--muted-foreground)' }}>
-                              {task.type}
-                            </span>
-                            <span style={{ fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: task.urgency === 'high' || task.urgency === 'critical' ? 'var(--crit)' : 'var(--muted-foreground)' }}>
-                              {task.urgency}
-                            </span>
-                          </div>
-                          <p style={{ fontSize: 12, fontWeight: 600, color: 'var(--foreground)', letterSpacing: '-0.01em', marginBottom: 3 }}>
-                            {task.title}
-                          </p>
-                          <p style={{ fontSize: 11, color: 'var(--muted-foreground)', lineHeight: 1.5, margin: 0 }}>
-                            {task.rationale}
-                          </p>
+                    <motion.div key={i} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.05 }}
+                      className={cn(card, 'flex items-start gap-3 px-4 py-3')}>
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-1 flex items-center gap-1">
+                          <span className={cn(neutralPill, 'capitalize')}>{task.type}</span>
+                          <span className={cn(pill, 'font-semibold capitalize', task.urgency === 'critical' ? TONE_PILL.esc : task.urgency === 'high' ? TONE_PILL.ask : TONE_PILL.neutral)}>{task.urgency}</span>
                         </div>
-                        <div style={{ textAlign: 'right', flexShrink: 0 }}>
-                          <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--foreground)', fontFamily: 'var(--font-mono), monospace', lineHeight: 1 }}>
-                            {task.storyPoints}pt
-                          </div>
-                          {member && (
-                            <div style={{ fontSize: 9, color: 'var(--act-t)', marginTop: 3, fontWeight: 600 }}>
-                              → {member.name.split(' ')[0]}
-                            </div>
-                          )}
-                        </div>
+                        <p className="mb-0.5 text-[13.5px] font-semibold tracking-tight text-ink">{task.title}</p>
+                        <p className="text-[12.5px] leading-relaxed text-mute">{task.rationale}</p>
+                      </div>
+                      <div className="shrink-0 text-right">
+                        <div className="text-[15px] font-semibold tabular-nums text-ink">{task.storyPoints} pt</div>
+                        {member && <div className="mt-1 flex items-center justify-end gap-1 text-[12px] text-ink-2">→ <Avatar member={member} size={18} /> {member.name.split(' ')[0]}</div>}
                       </div>
                     </motion.div>
                   )
                 })}
               </div>
 
-              {/* Actions */}
-              <div style={{ display: 'flex', gap: 7 }}>
-                <button onClick={handleImport} disabled={importing} className="btn btn-primary" style={{ flex: 1, justifyContent: 'center' }}>
-                  <Plus size={12} strokeWidth={2} />
+              <div className="flex gap-2">
+                <button onClick={handleImport} disabled={importing} className="btn btn-primary flex-1">
+                  <Plus size={14} strokeWidth={2} />
                   {importing ? 'Importing…' : `Import ${generated.length} tasks to backlog`}
                 </button>
                 <button onClick={() => { setGenerated([]); setBrief('') }} className="btn btn-secondary">
-                  <RotateCcw size={12} strokeWidth={1.5} /> Reset
+                  <RotateCcw size={14} strokeWidth={1.75} /> Reset
                 </button>
               </div>
-            </motion.div>
+            </motion.section>
           )}
         </AnimatePresence>
 
-        {/* Success */}
         <AnimatePresence>
           {done && (
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
-              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '32px 0', gap: 10 }}
-            >
-              <CheckCircle size={28} style={{ color: 'var(--ok)' }} strokeWidth={1.5} />
-              <div style={{ textAlign: 'center' }}>
-                <p style={{ fontSize: 13, fontWeight: 700, color: 'var(--foreground)' }}>Backlog imported</p>
-                <p style={{ fontSize: 11, color: 'var(--muted-foreground)', marginTop: 3 }}>Agent is triaging tasks now — check Sprint Board</p>
+              className="flex max-w-3xl flex-col items-center gap-3 py-8 text-center">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-act-tint text-act-accent"><CheckCircle size={22} strokeWidth={1.75} /></span>
+              <div>
+                <p className="text-[14px] font-semibold text-ink">Backlog imported</p>
+                <p className={cn(fine, 'mt-1')}>The agent is triaging the tasks now; check the Sprint Board.</p>
               </div>
             </motion.div>
           )}

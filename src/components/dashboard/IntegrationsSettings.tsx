@@ -29,7 +29,7 @@ export function IntegrationsSettings({ canEdit }: { canEdit: boolean }) {
       .then((d: { integrations: Saved[] }) => setSaved(d.integrations)).catch(() => setSaved([]))
   }, [canEdit])
 
-  if (!canEdit) return <p className="text-[11px] text-muted-foreground">Integrations are managed by workspace admins.</p>
+  if (!canEdit) return <p className="text-[12.5px] text-mute">Integrations are managed by workspace admins.</p>
   return (
     <div className="flex flex-col gap-5">
       {(['slack_webhook', 'outbound_webhook'] as const).map((kind) => (
@@ -64,23 +64,23 @@ function WebhookField({ kind, current, loading, onChange }: { kind: Kind; curren
 
   return (
     <div>
-      <label htmlFor={id} className="mb-1 flex items-center gap-1.5 text-xs font-bold text-foreground">
+      <label htmlFor={id} className="mb-1 flex items-center gap-1.5 text-[14px] font-semibold tracking-tight text-ink">
         {kind === 'slack_webhook' && <SlackIcon size={13} strokeWidth={1.5} />}{c.title}
       </label>
-      <p className="mb-2 text-[11px] leading-relaxed text-muted-foreground">{c.help}</p>
+      <p className="mb-2 text-[12.5px] leading-relaxed text-mute">{c.help}</p>
       {current && (
-        <p className="mb-2 flex items-center justify-between gap-2 text-[11px]">
-          <span className="font-mono text-foreground">{current.masked}</span>
+        <p className="mb-2 flex items-center justify-between gap-2 text-[12.5px]">
+          <span className="tabular-nums text-ink">{current.masked}</span>
           <button type="button" onClick={remove} disabled={state.busy} className="btn btn-secondary">Remove</button>
         </p>
       )}
       <div className="flex gap-1.5">
         <input id={id} value={url} onChange={(e) => setUrl(e.target.value)} placeholder={current ? 'Paste a new URL to replace it' : c.placeholder}
-          className="min-w-0 flex-1 rounded-[5px] border border-border bg-muted px-2.5 py-2 font-mono text-[11px] text-foreground outline-none focus:border-[var(--act)]"
+          className="min-w-0 flex-1 rounded-lg bg-paper-2 px-3 py-2 font-mono ring-1 ring-inset ring-line text-[12.5px] text-ink outline-none focus:ring-2 focus:ring-agent-accent"
           aria-describedby={`${id}-status`} disabled={loading} />
         <button type="button" onClick={save} disabled={!url.trim() || state.busy} className="btn btn-primary shrink-0">Save</button>
       </div>
-      <p id={`${id}-status`} role="status" className={`mt-1.5 text-[11px] ${state.error ? 'text-[var(--esc)]' : 'text-muted-foreground'}`}>
+      <p id={`${id}-status`} role="status" className={`mt-1.5 text-[12.5px] ${state.error ? 'text-esc-accent' : 'text-mute'}`}>
         {state.error ?? state.ok ?? ''}
       </p>
     </div>

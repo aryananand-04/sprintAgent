@@ -48,37 +48,37 @@ export function SprintReceiptDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <dialog ref={ref} onClose={onClose} aria-labelledby="receipt-title"
-      className="m-auto w-[min(480px,calc(100vw-24px))] rounded-[10px] border border-[var(--border)] bg-[var(--card)] p-0 text-[var(--foreground)] shadow-xl backdrop:bg-[#14131173] backdrop:backdrop-blur-[3px]">
-      <div className="flex items-center justify-between border-b border-[var(--border)] px-[18px] py-3.5">
-        <h2 id="receipt-title" className="text-[13px] font-bold tracking-tight">Sprint receipt</h2>
-        <button type="button" onClick={() => ref.current?.close()} aria-label="Close" className="rounded p-1 text-[var(--muted-foreground)] hover:text-[var(--foreground)]"><X size={14} /></button>
+      className="m-auto w-[min(480px,calc(100vw-24px))] rounded-2xl bg-paper p-0 text-ink shadow-lift ring-1 ring-line backdrop:bg-ink/30 backdrop:backdrop-blur-[3px]">
+      <div className="flex items-center justify-between border-b border-line-soft px-5 py-4">
+        <h2 id="receipt-title" className="font-display text-[18px] font-medium tracking-tight">Sprint receipt</h2>
+        <button type="button" onClick={() => ref.current?.close()} aria-label="Close" className="rounded-md p-1 text-mute hover:bg-paper-2 hover:text-ink"><X size={14} /></button>
       </div>
-      <div className="flex max-h-[calc(100vh-160px)] flex-col gap-4 overflow-y-auto bg-[var(--muted)] p-[18px]">
+      <div className="flex max-h-[calc(100vh-160px)] flex-col gap-4 overflow-y-auto bg-paper-2 p-5">
         {sprints.length > 1 && (
-          <label className="flex items-center gap-2 text-[11px] text-[var(--muted-foreground)]">
+          <label className="flex items-center gap-2 text-[12.5px] text-mute">
             Sprint
             <select value={sprintId} onChange={(e) => setSprintId(e.target.value)}
-              className="rounded border border-[var(--border)] bg-[var(--card)] px-1.5 py-0.5 text-[11px] text-[var(--foreground)]">
+              className="h-8 rounded-lg bg-paper px-2 text-[12.5px] text-ink ring-1 ring-inset ring-line">
               {sprints.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           </label>
         )}
-        {data === null ? <p className="py-10 text-center text-[11px] text-[var(--muted-foreground)]">Totting it up…</p>
-          : data === 'error' ? <p className="py-10 text-center text-[11px] text-[var(--muted-foreground)]">Couldn’t load the receipt. Try again in a moment.</p>
+        {data === null ? <p className="py-10 text-center text-[12.5px] text-mute">Totting it up…</p>
+          : data === 'error' ? <p className="py-10 text-center text-[12.5px] text-mute">Couldn’t load the receipt. Try again in a moment.</p>
           : <ReceiptCard r={data.receipt} />}
       </div>
       {data && data !== 'error' && (
-        <div className="flex flex-col gap-2 border-t border-[var(--border)] px-[18px] py-3">
+        <div className="flex flex-col gap-2 border-t border-line-soft px-5 py-3.5">
           <div className="flex flex-wrap gap-1.5">
             <button type="button" className="btn btn-secondary" onClick={() => copy(receiptText(data.receipt), 'Copied as text.')}>Copy as text</button>
             {canShare && !link && <button type="button" className="btn btn-primary" disabled={busy} onClick={() => share(true)}>Share a link</button>}
             {link && <button type="button" className="btn btn-primary" onClick={() => copy(link, 'Link copied.')}>Copy link</button>}
             {canShare && link && <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => share(false)}>Stop sharing</button>}
           </div>
-          <p className="text-[10px] leading-relaxed text-[var(--muted-foreground)]">
+          <p className="text-[12px] leading-relaxed text-mute">
             Team totals only: no names, ticket titles or sprint goal. {link ? 'Sharing again refreshes the numbers and keeps the link.' : ''}
           </p>
-          <p role="status" className="min-h-[1em] text-[11px] text-[var(--foreground)]">{status}</p>
+          <p role="status" className="min-h-[1em] text-[12.5px] text-ink">{status}</p>
         </div>
       )}
     </dialog>
