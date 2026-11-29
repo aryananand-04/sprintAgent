@@ -4,7 +4,7 @@ Sprint admin, done by an agent that has to earn the right to act.
 
 It triages incoming work, assigns what's clear, asks one good question when a ticket is vague, and escalates anything risky to a human, with the reasoning written down every time. Nobody writes a status update. Nobody grooms "make checkout feel premium" at 4pm on a Thursday.
 
-![The sprint board: each ticket carries the agent's ACT, ASK or ESCALATE call](docs/screenshots/board.png)
+![Your sprint, run by an agent you can audit: paste a messy request and watch the rule engine triage it](docs/screenshots/hero.png)
 
 ## How it decides
 
@@ -14,9 +14,13 @@ Every request lands in one of three lanes:
 - **ASK**: something's missing. It asks the requester one specific question.
 - **ESCALATE**: risky, expensive or in conflict with sprint scope. A human decides.
 
+![ACT: clear work ships without a meeting about it](docs/screenshots/decision.png)
+
 The rules are deterministic and readable (`src/logic`). AI helps with wording and edge cases, but it's optional. Without a key, the rule engine runs everything.
 
 ## Where it works
+
+![One loop, all sprint long: intake, triage, assign, brief, escalate](docs/screenshots/how-it-works.png)
 
 The agent runs on the server every few minutes, so nobody needs the app open.
 
@@ -41,7 +45,7 @@ The agent doesn't get autonomy from a settings toggle. For each kind of work (bu
 
 Every accepted or overridden suggestion is evidence. A licence goes up only when the evidence clears a published bar (for example, 20+ decisions with at least 80% agreement at 95% confidence) and comes down when recent decisions stop agreeing. Admins can set a ceiling; nobody can raise a licence by hand. Every decision is written to a hash-chained log you can export and verify offline (`npm run ledger:verify -- export.json`).
 
-![Licences per kind of work, with the evidence behind each level](docs/screenshots/licences.png)
+![Trust is earned, not toggled: the agent earns autonomy one kind of work at a time](docs/screenshots/earned-autonomy.png)
 
 The rules are an open spec: [docs/earned-autonomy-spec.md](docs/earned-autonomy-spec.md) (CC BY 4.0).
 

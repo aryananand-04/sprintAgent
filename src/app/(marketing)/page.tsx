@@ -47,7 +47,7 @@ const AUTONOMY_STEPS = [
   ['It starts by watching', 'For each kind of work, the agent only predicts. Your team decides. Both get written down.'],
   ['It gets marked', 'Predictions are scored against what people chose and how things turned out. It does not grade itself.'],
   ['It earns a licence', 'Observe → Suggest → Act with undo → Act, per type of work. Bugs might graduate long before features do.'],
-  ['It can lose it', 'If accuracy drifts or an action causes trouble, the level drops on its own.'],
+  ['It can lose it', 'If its recent calls stop agreeing with your team, the level drops on its own. Admins can set a lower ceiling any time.'],
 ] as const
 
 export default function LandingPage() {
@@ -153,7 +153,6 @@ export default function LandingPage() {
               <div>
                 <div className="flex flex-wrap items-center gap-3">
                   <Tag tone="agent">Earned Autonomy</Tag>
-                  <span className="rounded-full bg-paper px-2.5 py-1 text-xs font-medium text-agent-accent ring-1 ring-agent-accent/20">Coming soon</span>
                 </div>
                 <h2 className="display-lg mt-6 text-agent-ink">Trust is earned, <span className="text-agent-accent">not toggled</span></h2>
                 <p className="mt-5 max-w-lg text-lg leading-relaxed text-agent-ink/85">
