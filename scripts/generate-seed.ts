@@ -117,6 +117,12 @@ values (${uid(t.id)}, ${uid(WS)}, ${uid(SPRINT.id)}, ${q(t.title)}, ${q(t.descri
   ${completedAt}, ${ago(t.createdAt)});`,
   )
 }
+// What happened recently (status changes are recorded by trigger on update; seeded rows are inserts).
+for (const t of INITIAL_TASKS.filter((x) => x.assigneeId && (x.status === 'in-progress' || x.status === 'done'))) {
+  const kind = t.status === 'done' ? 'finished' : 'started'
+  const at = t.status === 'done' ? `coalesce((select completed_at from public.tasks where id = ${uid(t.id)}), now() - interval '18 hours')` : `now() - interval '18 hours'`
+  out.push(`insert into public.task_activity (workspace_id, task_id, member_id, kind, at) values (${uid(WS)}, ${uid(t.id)}, ${uid(t.assigneeId!)}, '${kind}', ${at});`)
+}
 // The agent's triage of the current sprint, in the decision log (the hash chain is set by trigger).
 for (const t of INITIAL_TASKS.filter((x) => x.decision)) {
   out.push(

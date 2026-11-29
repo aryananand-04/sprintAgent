@@ -15,6 +15,8 @@ import { sendWeeklyDigest } from '@/server/autonomy/digest'
 import { dailySeatSync } from '@/server/billing/plan'
 import { LEVEL_NAMES, mayAct } from '@/logic/earnedAutonomy'
 import { expireStalePredictions, licenseLevel, loadLicenses, recomputeLicenses, recordPrediction, type License } from '@/server/autonomy/licenses'
+import { standupSince } from '@/logic/asyncStandup'
+import { loadActivity } from '@/server/agent/activity'
 
 type Db = SupabaseClient<Database>
 
@@ -73,7 +75,8 @@ export async function postStandup(db: Db, ws: string, snap: Pick<Snapshot, 'task
   if (error) throw error
   if (!first) return 'already'
 
-  const text = generateStandupText(snap.tasks, snap.team, snap.sprint, snap.escalations, now, tz)
+  const activity = await loadActivity(db, ws, standupSince(now, tz))
+  const text = generateStandupText(snap.tasks, snap.team, snap.sprint, snap.escalations, now, tz, activity)
   // If queueing fails, give the day back so the next run (or the retry) can post it.
   const queued = await enqueue(db, ws, { type: 'standup', text }).catch(async (e) => {
     await db.from('agent_cooldowns').delete().eq('workspace_id', ws).eq('key', `standup-${day}`)

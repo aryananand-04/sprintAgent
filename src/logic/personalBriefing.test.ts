@@ -26,6 +26,10 @@ describe('personalBriefing', () => {
     expect(text).not.toContain('Fix login button') // done work isn't listed
   })
 
+  it('leads with what happened since yesterday, escaped', () => {
+    const text = personalBriefing({ ...base, yesterday: ['Merged #41 <!channel> fix (API-2)'] })!
+    expect(text).toContain('*Since yesterday*\n• Merged #41 &lt;!channel&gt; fix (API-2)')
+  })
   it('caps long lists and long titles', () => {
     const many = Array.from({ length: 7 }, (_, i) => makeTask({ id: `t${i}`, status: 'assigned', title: i === 0 ? 'x'.repeat(120) : `T${i}` }))
     const text = personalBriefing({ ...base, assigned: many, openEscalations: 1 })!

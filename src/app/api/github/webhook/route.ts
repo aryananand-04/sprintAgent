@@ -6,12 +6,14 @@ import { syncIssue, workspaceForInstallation } from '@/server/github/sync'
 import { isPullRequest, type GhComment, type GhIssue } from '@/logic/github'
 import { handleIssueComment } from '@/server/github/answers'
 import { requestWriteBack } from '@/server/trackers/jobs'
+import { recordPullRequest, type GhPull } from '@/server/github/pulls'
 
 interface Payload {
   action?: string
   installation?: { id: number }
   issue?: GhIssue
   comment?: GhComment
+  pull_request?: GhPull
   repository?: { full_name: string }
 }
 
@@ -49,6 +51,10 @@ export async function POST(req: Request): Promise<Response> {
     const { result, taskId } = await handleIssueComment(db, ws, p.issue.html_url, p.comment)
     if (taskId) await requestWriteBack(ws, [taskId])
     return Response.json({ ok: true, result })
+  }
+  // Pull requests feed the async standup ("Merged #41 … (API-2)"). The app must subscribe to Pull request events.
+  if (event === 'pull_request' && p.pull_request && p.repository) {
+    return Response.json({ ok: true, recorded: await recordPullRequest(db, ws, p.repository.full_name, p.action, p.pull_request) })
   }
   return Response.json({ ok: true, ignored: event })
 }

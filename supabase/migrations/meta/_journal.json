@@ -183,6 +183,20 @@
       "when": 1795874932961,
       "tag": "20261128140852_sprint_receipts_security",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795941210742,
+      "tag": "20261129083330_task_activity",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1795941212158,
+      "tag": "20261129083332_task_activity_security",
+      "breakpoints": true
     }
   ]
 }

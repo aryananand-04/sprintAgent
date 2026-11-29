@@ -98,3 +98,16 @@ export function relayedAnswerComment(who: string, where: string, body: string): 
   const quoted = defuse(body.trim().slice(0, 3_000)).split('\n').map((l) => `> ${l}`).join('\n')
   return `**${defuse(who)}** answered in ${where}:\n\n${quoted}\n\n<sub>Relayed ${AGENT_MARK}</sub>`
 }
+
+/**
+ * Issues a pull request refers to, as issue URLs: `#12`, `fixes #12`, or `owner/repo#12`. Any mention
+ * counts as activity on that issue; closing keywords are GitHub's business (it closes the issue itself).
+ */
+export function linkedIssueUrls(text: string, repoFullName: string): string[] {
+  const urls = new Set<string>()
+  for (const m of text.matchAll(/(?:^|[^\w/#])(?:([\w.-]+\/[\w.-]+))?#(\d{1,7})\b/g)) {
+    const repo = m[1] ?? repoFullName
+    urls.add(`https://github.com/${repo}/issues/${Number(m[2])}`)
+  }
+  return [...urls].slice(0, 20)
+}

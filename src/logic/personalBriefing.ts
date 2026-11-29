@@ -13,6 +13,8 @@ export interface BriefingInput {
   waitingOnThem: Array<{ task: Task; question: string }>
   /** Open escalations, for PMs and admins only (0 otherwise). */
   openEscalations: number
+  /** What happened on their tickets since the last standup (from activity), already phrased. */
+  yesterday?: string[]
 }
 
 const MAX_ITEMS = 5
@@ -32,6 +34,7 @@ export function personalBriefing(b: BriefingInput): string | null {
   const by = (s: Task['status']) => b.assigned.filter((t) => t.status === s)
   const blocked = by('blocked'), doing = by('in-progress'), next = by('assigned')
   const body = [
+    ...(b.yesterday?.length ? ['*Since yesterday*', ...b.yesterday.map((l) => `• ${slackEscape(l)}`)] : []),
     ...section('Blocked', blocked),
     ...section('In progress', doing),
     ...section('Up next', next),

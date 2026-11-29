@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 Akchhya Singh & Aryan Anand
 // Provenance: sprintagent-prov-7c1e94d2b85a
 import type { Task, TeamMember, Sprint, EscalationItem } from '../types'
+import { standupSince, taskKey, yesterdayFor, type ActivityItem } from './asyncStandup'
 
 /** Local hour at which the daily standup goes out. */
 export const STANDUP_HOUR = 9
@@ -41,7 +42,9 @@ export function generateStandupText(
   escalations: EscalationItem[],
   now: Date = new Date(),
   timeZone = 'UTC',
+  activity: ActivityItem[] = [],
 ): string {
+  const since = standupSince(now, timeZone)
   const today = now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', timeZone: isTimeZone(timeZone) ? timeZone : 'UTC' })
   const pct = sprint.committedPoints > 0 ? Math.round((sprint.completedPoints / sprint.committedPoints) * 100) : 0
   const openEsc = escalations.filter(e => !e.resolved)
@@ -51,16 +54,17 @@ export function generateStandupText(
   lines.push(`*Sprint Agent Standup — ${today}*`)
   lines.push(`*${sprint.name}* · ${sprint.daysRemaining} days left · ${pct}% complete`)
   lines.push('')
-  lines.push('*Per-engineer update:*')
+  lines.push('*Per person* (written from what happened, so nobody has to):')
 
   for (const member of team) {
-    const done = tasks.filter(t => t.assigneeId === member.id && t.status === 'done')
+    // Yesterday comes from activity (status changes, linked pull requests); today and blocked from the board.
+    const yesterday = yesterdayFor(member.id, activity, tasks, since)
     const inProgress = tasks.filter(t => t.assigneeId === member.id && t.status === 'in-progress')
     const memberBlocked = tasks.filter(t => t.assigneeId === member.id && t.status === 'blocked')
     const parts: string[] = []
-    if (done.length) parts.push(`Done: ${done.map(t => t.title.split(':')[0]).join(', ')}`)
-    if (inProgress.length) parts.push(`In progress: ${inProgress.map(t => t.title.split(':')[0]).join(', ')}`)
-    if (memberBlocked.length) parts.push(`Blocked: ${memberBlocked.map(t => t.title.split(':')[0]).join(', ')}`)
+    if (yesterday.length) parts.push(`Yesterday: ${yesterday.join('; ')}`)
+    if (inProgress.length) parts.push(`Today: ${inProgress.map(t => taskKey(t.title)).join(', ')}`)
+    if (memberBlocked.length) parts.push(`Blocked: ${memberBlocked.map(t => taskKey(t.title)).join(', ')}`)
     if (!parts.length) parts.push(`No active tasks (${member.currentLoad}% load)`)
     lines.push(`\n*${member.name}* (${member.role})`)
     for (const p of parts) lines.push(`  ${p}`)

@@ -20,7 +20,7 @@ The agent runs on the server every few minutes, so nobody needs the app open.
 
 - **GitHub, Linear and Jira**: imports open issues, keeps them in sync and triages new ones. Optionally it posts the decision back as a label and the ASK question as a comment. A reply on the issue counts as the answer.
 - **Slack**: file work with `/sprint`, answer ASK questions, resolve escalations with a button, and get a short morning DM about your own work.
-- **Every morning**: a standup written from what actually happened, at 9am in the workspace's time zone.
+- **Every morning**: a standup written from what actually happened, at 9am in the workspace's time zone. Each person's *Yesterday* comes from their tickets' status changes and the pull requests that mention them, *Today* from the board. Linked people also get it in a Slack DM.
 - **End of sprint**: a Sprint Receipt, the sprint's admin itemised. Copy it as text, or share a link that shows team totals only (no names, titles or goals) and stops working when you stop sharing.
 
 The Team Report shows how the agent's calls held up, sprint by sprint, measured from what happened next rather than from the agent's own opinion. An ACT holds if the work shipped without a later escalation. An ASK holds if someone answered it rather than going ahead without it.

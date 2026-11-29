@@ -44,10 +44,18 @@ describe('generateStandupText', () => {
     )
     expect(text).toContain('Monday, Nov 30')
     expect(text).toContain('50% complete')
-    expect(text).toContain('In progress: API-2')
+    expect(text).toContain('Today: API-2')
     expect(text).toContain('No active tasks')
     expect(text).toContain('1 task blocked')
     expect(text).toContain('→ PAY-1: Decide on partial refunds')
+  })
+  it('writes Yesterday from activity, not from anyone typing it', () => {
+    const text = generateStandupText(
+      [makeTask({ id: 'a', title: 'API-2: Rate limit', assigneeId: 'm-1', status: 'done' })],
+      [makeMember()], makeSprint(), [], now, 'UTC',
+      [{ taskId: 'a', memberId: 'm-1', kind: 'pr_merged', title: '#41 Add limiter', at: '2026-11-29T15:00:00Z' }],
+    )
+    expect(text).toContain('Yesterday: Merged #41 Add limiter (API-2)') // Monday: counts since Friday
   })
   it('an empty sprint reads 0%, not NaN%', () => {
     expect(generateStandupText([], [], makeSprint({ committedPoints: 0, completedPoints: 0 }), [], now)).toContain('0% complete')

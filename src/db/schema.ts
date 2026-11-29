@@ -444,3 +444,29 @@ export const sprintReceipts = pgTable('sprint_receipts', {
   uniqueIndex('sprint_receipts_live_key').on(t.sprintId).where(sql`${t.revokedAt} is null`),
   check('sprint_receipts_token_format', sql`${t.token} ~ '^[A-Za-z0-9_-]{22,}$'`),
 ])
+
+/* ── Activity (what happened to work, for the async standup) ──────────── */
+export const activityKind = pgEnum('activity_kind', ['started', 'blocked', 'finished', 'pr_opened', 'pr_merged'])
+
+/**
+ * Status changes (by trigger) and linked pull requests (from GitHub webhooks), per task. The standup's
+ * "Yesterday" is read from here, so nobody has to write it.
+ */
+export const taskActivity = pgTable('task_activity', {
+  id: id(),
+  workspaceId: workspaceId(),
+  taskId: uuid('task_id').notNull().references(() => tasks.id, { onDelete: 'cascade' }),
+  /** Whose ticket it was at the time (the assignee). */
+  memberId: uuid('member_id').references(() => teamMembers.id, { onDelete: 'set null' }),
+  kind: activityKind('kind').notNull(),
+  /** For pull requests: "#412 Fix Safari checkout". */
+  title: text('title'),
+  url: text('url'),
+  /** Who did it outside the app, e.g. "@mei" on GitHub. */
+  actor: text('actor'),
+  at: timestamp('at', { withTimezone: true }).notNull().defaultNow(),
+}, (t) => [
+  index('task_activity_ws_at_idx').on(t.workspaceId, t.at),
+  // Nulls are distinct, so status rows never collide; a redelivered PR event does.
+  uniqueIndex('task_activity_pr_key').on(t.taskId, t.kind, t.url),
+])

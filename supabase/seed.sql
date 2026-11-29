@@ -259,6 +259,14 @@ values (md5('task-done-5')::uuid, md5('demo-workspace')::uuid, md5('sprint-23'):
   '{}'::text[], 'Release Process', 2, array['qa', 'smoke-test', 'release']::text[], 'ACT',
   null, 66, 98, true, false,
   now() - interval '2 days', now() - interval '10080 minutes');
+insert into public.task_activity (workspace_id, task_id, member_id, kind, at) values (md5('demo-workspace')::uuid, md5('task-1')::uuid, md5('arjun')::uuid, 'started', now() - interval '18 hours');
+insert into public.task_activity (workspace_id, task_id, member_id, kind, at) values (md5('demo-workspace')::uuid, md5('task-3')::uuid, md5('meera')::uuid, 'started', now() - interval '18 hours');
+insert into public.task_activity (workspace_id, task_id, member_id, kind, at) values (md5('demo-workspace')::uuid, md5('task-6')::uuid, md5('rahul')::uuid, 'started', now() - interval '18 hours');
+insert into public.task_activity (workspace_id, task_id, member_id, kind, at) values (md5('demo-workspace')::uuid, md5('task-done-1')::uuid, md5('dev')::uuid, 'finished', coalesce((select completed_at from public.tasks where id = md5('task-done-1')::uuid), now() - interval '18 hours'));
+insert into public.task_activity (workspace_id, task_id, member_id, kind, at) values (md5('demo-workspace')::uuid, md5('task-done-2')::uuid, md5('ananya')::uuid, 'finished', coalesce((select completed_at from public.tasks where id = md5('task-done-2')::uuid), now() - interval '18 hours'));
+insert into public.task_activity (workspace_id, task_id, member_id, kind, at) values (md5('demo-workspace')::uuid, md5('task-done-3')::uuid, md5('rahul')::uuid, 'finished', coalesce((select completed_at from public.tasks where id = md5('task-done-3')::uuid), now() - interval '18 hours'));
+insert into public.task_activity (workspace_id, task_id, member_id, kind, at) values (md5('demo-workspace')::uuid, md5('task-done-4')::uuid, md5('priya')::uuid, 'finished', coalesce((select completed_at from public.tasks where id = md5('task-done-4')::uuid), now() - interval '18 hours'));
+insert into public.task_activity (workspace_id, task_id, member_id, kind, at) values (md5('demo-workspace')::uuid, md5('task-done-5')::uuid, md5('simran')::uuid, 'finished', coalesce((select completed_at from public.tasks where id = md5('task-done-5')::uuid), now() - interval '18 hours'));
 insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)
 values (md5('demo-workspace')::uuid, md5('task-1')::uuid, 'triage', 'ai', 'ACT', 'Critical production bug with clear reproduction steps. Assigned to Arjun Nair — backend/api/python skill match, low current load. Dependency on auth service is low-risk.', '{}', now() - interval '180 minutes' + interval '10 minutes');
 insert into public.decisions (workspace_id, task_id, kind, source, decision, rationale, payload, created_at)

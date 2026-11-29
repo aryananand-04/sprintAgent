@@ -389,6 +389,38 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"task_activity": {
+                  Row: {
+                    "actor": string | null,"at": string,"id": string,"kind": Database["public"]['Enums']["activity_kind"],"member_id": string | null,"task_id": string,"title": string | null,"url": string | null,"workspace_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "actor"?: string | null,"at"?: string,"id"?: string,"kind": Database["public"]['Enums']["activity_kind"],"member_id"?: string | null,"task_id": string,"title"?: string | null,"url"?: string | null,"workspace_id": string
+                  }
+                  Update: {
+                    "actor"?: string | null,"at"?: string,"id"?: string,"kind"?: Database["public"]['Enums']["activity_kind"],"member_id"?: string | null,"task_id"?: string,"title"?: string | null,"url"?: string | null,"workspace_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "task_activity_member_id_team_members_id_fk"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "team_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "task_activity_task_id_tasks_id_fk"
+      columns: ["task_id"]
+isOneToOne: false
+      referencedRelation: "tasks"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "task_activity_workspace_id_workspaces_id_fk"
+      columns: ["workspace_id"]
+isOneToOne: false
+      referencedRelation: "workspaces"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"task_comments": {
                   Row: {
                     "author_id": string | null,"author_name": string,"body": string,"created_at": string,"id": string,"task_id": string,"workspace_id": string
@@ -608,7 +640,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "ad_hoc_resolution": "absorb"|"swap"|"escalate","agent_decision": "ACT"|"ASK"|"ESCALATE","billing_plan": "free"|"team"|"business"|"enterprise","decision_kind": "triage"|"assign"|"rebalance"|"escalate"|"ad-hoc"|"override"|"license","decision_source": "ai"|"rules"|"human","escalation_category": "missing-criteria"|"scope-conflict"|"blocker"|"capacity"|"ambiguous"|"stakeholder","feed_type": "assign"|"escalate"|"triage"|"status"|"risk"|"adHoc"|"resolve"|"intake","integration_kind": "slack_webhook"|"outbound_webhook","licensed_action": "assign"|"rebalance","outbox_status": "pending"|"sent"|"dead","prediction_mode": "shadow"|"acted","prediction_outcome": "agree"|"disagree"|"expired","sprint_health": "green"|"yellow"|"red","sprint_status": "planned"|"active"|"archived","task_status": "backlog"|"triaged"|"assigned"|"in-progress"|"blocked"|"done","task_type": "bug"|"feature"|"spike"|"design"|"urgent"|"ad-hoc"|"chore","tracker_kind": "linear"|"jira","urgency": "critical"|"high"|"medium"|"low","workspace_role": "viewer"|"contributor"|"pm"|"admin"
+            "activity_kind": "started"|"blocked"|"finished"|"pr_opened"|"pr_merged","ad_hoc_resolution": "absorb"|"swap"|"escalate","agent_decision": "ACT"|"ASK"|"ESCALATE","billing_plan": "free"|"team"|"business"|"enterprise","decision_kind": "triage"|"assign"|"rebalance"|"escalate"|"ad-hoc"|"override"|"license","decision_source": "ai"|"rules"|"human","escalation_category": "missing-criteria"|"scope-conflict"|"blocker"|"capacity"|"ambiguous"|"stakeholder","feed_type": "assign"|"escalate"|"triage"|"status"|"risk"|"adHoc"|"resolve"|"intake","integration_kind": "slack_webhook"|"outbound_webhook","licensed_action": "assign"|"rebalance","outbox_status": "pending"|"sent"|"dead","prediction_mode": "shadow"|"acted","prediction_outcome": "agree"|"disagree"|"expired","sprint_health": "green"|"yellow"|"red","sprint_status": "planned"|"active"|"archived","task_status": "backlog"|"triaged"|"assigned"|"in-progress"|"blocked"|"done","task_type": "bug"|"feature"|"spike"|"design"|"urgent"|"ad-hoc"|"chore","tracker_kind": "linear"|"jira","urgency": "critical"|"high"|"medium"|"low","workspace_role": "viewer"|"contributor"|"pm"|"admin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -728,7 +760,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "ad_hoc_resolution": ["absorb", "swap", "escalate"],"agent_decision": ["ACT", "ASK", "ESCALATE"],"billing_plan": ["free", "team", "business", "enterprise"],"decision_kind": ["triage", "assign", "rebalance", "escalate", "ad-hoc", "override", "license"],"decision_source": ["ai", "rules", "human"],"escalation_category": ["missing-criteria", "scope-conflict", "blocker", "capacity", "ambiguous", "stakeholder"],"feed_type": ["assign", "escalate", "triage", "status", "risk", "adHoc", "resolve", "intake"],"integration_kind": ["slack_webhook", "outbound_webhook"],"licensed_action": ["assign", "rebalance"],"outbox_status": ["pending", "sent", "dead"],"prediction_mode": ["shadow", "acted"],"prediction_outcome": ["agree", "disagree", "expired"],"sprint_health": ["green", "yellow", "red"],"sprint_status": ["planned", "active", "archived"],"task_status": ["backlog", "triaged", "assigned", "in-progress", "blocked", "done"],"task_type": ["bug", "feature", "spike", "design", "urgent", "ad-hoc", "chore"],"tracker_kind": ["linear", "jira"],"urgency": ["critical", "high", "medium", "low"],"workspace_role": ["viewer", "contributor", "pm", "admin"]
+            "activity_kind": ["started", "blocked", "finished", "pr_opened", "pr_merged"],"ad_hoc_resolution": ["absorb", "swap", "escalate"],"agent_decision": ["ACT", "ASK", "ESCALATE"],"billing_plan": ["free", "team", "business", "enterprise"],"decision_kind": ["triage", "assign", "rebalance", "escalate", "ad-hoc", "override", "license"],"decision_source": ["ai", "rules", "human"],"escalation_category": ["missing-criteria", "scope-conflict", "blocker", "capacity", "ambiguous", "stakeholder"],"feed_type": ["assign", "escalate", "triage", "status", "risk", "adHoc", "resolve", "intake"],"integration_kind": ["slack_webhook", "outbound_webhook"],"licensed_action": ["assign", "rebalance"],"outbox_status": ["pending", "sent", "dead"],"prediction_mode": ["shadow", "acted"],"prediction_outcome": ["agree", "disagree", "expired"],"sprint_health": ["green", "yellow", "red"],"sprint_status": ["planned", "active", "archived"],"task_status": ["backlog", "triaged", "assigned", "in-progress", "blocked", "done"],"task_type": ["bug", "feature", "spike", "design", "urgent", "ad-hoc", "chore"],"tracker_kind": ["linear", "jira"],"urgency": ["critical", "high", "medium", "low"],"workspace_role": ["viewer", "contributor", "pm", "admin"]
           }
         }
 } as const

@@ -11,6 +11,8 @@ import { withAnswerButtons } from '@/logic/slack'
 import { askQuestion } from '@/logic/textSignals'
 import { slackApi } from './api'
 import { linkForWorkspace } from './install'
+import { standupSince, yesterdayFor } from '@/logic/asyncStandup'
+import { loadActivity } from '@/server/agent/activity'
 
 type Db = SupabaseClient<Database>
 
@@ -40,6 +42,9 @@ export async function sendDmBriefings(
     db.from('tasks').select('id, created_by').eq('workspace_id', ws).eq('decision', 'ASK').neq('status', 'done').not('created_by', 'is', null),
   ])
   const openEscalations = snap.escalations.filter((e) => !e.resolved).length
+  const tz = w?.timezone ?? 'UTC'
+  const since = standupSince(now, tz)
+  const activity = await loadActivity(db, ws, since).catch(() => [])
 
   let sent = 0, skipped = 0
   for (const member of snap.team) {
@@ -51,6 +56,7 @@ export async function sendDmBriefings(
       .map((task) => ({ task, question: askQuestion(task) ?? 'What does “done” look like for this?' }))
     const text = personalBriefing({
       name: member.name, sprint: snap.sprint, waitingOnThem,
+      yesterday: yesterdayFor(member.id, activity, snap.tasks, since),
       assigned: snap.tasks.filter((t) => t.assigneeId === member.id),
       openEscalations: can(role, 'escalation:resolve') ? openEscalations : 0,
     })
