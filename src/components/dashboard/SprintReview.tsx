@@ -9,7 +9,8 @@ import { useSprintStore } from '../../store/useSprintStore'
 import { useCan } from '../auth/SessionProvider'
 import { GaugeCircle } from '../ui/GaugeCircle'
 import { VelocityChart } from './VelocityChart'
-import { Download, RotateCcw as UndoIcon } from 'lucide-react'
+import { SprintReceiptDialog } from './SprintReceiptDialog'
+import { Download, ReceiptText, RotateCcw as UndoIcon } from 'lucide-react'
 
 function generateRetro(
   completedPct: number, blockedCount: number, escalationCount: number,
@@ -142,6 +143,7 @@ export function SprintReview() {
   const { tasks, sprint, team, escalations, sprintHistory, archiveSprint, startNewSprint, setView, exportToCSV, undoLastAgentAction, actionHistory } = useSprintStore()
   const canManageSprint = useCan('sprint:manage')
   const [showNewSprint, setShowNewSprint] = useState(false)
+  const [showReceipt, setShowReceipt] = useState(false)
   const nextNum = parseInt(sprint.name.replace(/\D/g, '') || '23') + 1
   const [newName, setNewName] = useState(`Sprint ${nextNum}`)
   const [newGoal, setNewGoal] = useState('')
@@ -327,6 +329,9 @@ export function SprintReview() {
               <Plus size={12} strokeWidth={2} /> New Sprint
             </button>
             </>}
+            <button type="button" onClick={() => setShowReceipt(true)} className="btn btn-secondary" style={{ gap: 5 }}>
+              <ReceiptText size={12} strokeWidth={1.5} /> Receipt
+            </button>
             <button onClick={exportToCSV} className="btn btn-secondary" style={{ gap: 5 }}>
               <Download size={12} strokeWidth={1.5} /> CSV
             </button>
@@ -337,6 +342,8 @@ export function SprintReview() {
             )}
           </div>
         </div>
+
+        {showReceipt && <SprintReceiptDialog onClose={() => setShowReceipt(false)} />}
 
         {/* New Sprint Modal */}
         <AnimatePresence>
