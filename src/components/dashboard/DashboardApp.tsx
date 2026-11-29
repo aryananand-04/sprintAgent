@@ -21,6 +21,8 @@ import { ROLE_LABEL } from '../../lib/permissions'
 import { AgentSettings } from './AgentSettings'
 import { SmartHelp } from './SmartHelp'
 import { useAgentBootstrap } from '../../hooks/useAgentBootstrap'
+import { cn } from '../../lib/utils'
+import { TONE_PILL, TONE_SOLID, healthTone, iconButton, neutralPill, pill } from './styles'
 
 const VIEW_LABELS: Record<string, string> = {
   sprint:      'Sprint Board',
@@ -29,9 +31,11 @@ const VIEW_LABELS: Record<string, string> = {
   escalations: 'Escalations',
   briefings:   'Briefings',
   review:      'Sprint Review',
-  autonomy:    'Autonomy Framework',
-  timeline:    'Agent Timeline',
-  rationale:   'Product Rationale',
+  autonomy:    'Autonomy',
+  timeline:    'Timeline',
+  rationale:   'Rationale',
+  planner:     'Sprint Planner',
+  utilization: 'Team Report',
 }
 
 function Header({ settingsOpen, setSettingsOpen, onSidebarToggle }: { settingsOpen: boolean; setSettingsOpen: (v: boolean) => void; onSidebarToggle: () => void }) {
@@ -42,105 +46,41 @@ function Header({ settingsOpen, setSettingsOpen, onSidebarToggle }: { settingsOp
   const roleLabel = ROLE_LABEL[current.role]
   const [helpOpen, setHelpOpen] = useState(false)
   const openEsc = escalations.filter(e => !e.resolved).length
-  const pct = Math.round((sprint.completedPoints / sprint.committedPoints) * 100)
+  const pct = sprint.committedPoints > 0 ? Math.round((sprint.completedPoints / sprint.committedPoints) * 100) : 0
 
-  const isGreen  = sprint.health === 'green'
-  const isYellow = sprint.health === 'yellow'
-  const hc = isGreen
-    ? { color: 'var(--ok)',   bg: 'color-mix(in srgb, var(--ok) 8%, transparent)',  bd: 'color-mix(in srgb, var(--ok) 22%, transparent)',  label: 'On Track' }
-    : isYellow
-    ? { color: 'var(--warn)', bg: 'color-mix(in srgb, var(--warn) 9%, transparent)',   bd: 'color-mix(in srgb, var(--warn) 24%, transparent)',   label: 'At Risk' }
-    : { color: 'var(--crit)', bg: 'color-mix(in srgb, var(--crit) 9%, transparent)',  bd: 'color-mix(in srgb, var(--crit) 24%, transparent)',  label: 'In Jeopardy' }
+  const tone = healthTone(sprint.health)
 
   return (
-    <header style={{
-      height: 40, display: 'flex', alignItems: 'center',
-      padding: '0 14px', gap: 12, flexShrink: 0,
-      background: 'var(--card)',
-      borderBottom: '1px solid var(--b1)',
-      boxShadow: '0 1px 3px rgba(20, 19, 17,0.07)',
-      /* Align with dark sidebar: extra separation at the layout boundary */
-    }}>
+    <header className="relative flex h-14 shrink-0 items-center gap-3 border-b border-line-soft bg-paper px-4">
       {/* Hamburger — visible on compact only */}
-      <button
-        className="sidebar-toggle-btn"
-        onClick={onSidebarToggle}
-        style={{
-          width: 28, height: 28, borderRadius: 6, flexShrink: 0,
-          background: 'transparent', border: '1px solid var(--b2)',
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          cursor: 'pointer', color: 'var(--t2)', transition: 'background 0.1s',
-        }}
-        onMouseEnter={e => (e.currentTarget.style.background = 'var(--muted)')}
-        onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}
-      >
-        <Menu size={14} strokeWidth={1.5} />
+      <button className={cn('sidebar-toggle-btn', iconButton)} onClick={onSidebarToggle} aria-label="Open navigation">
+        <Menu size={15} strokeWidth={1.75} />
       </button>
 
       {/* Left — breadcrumb */}
-      <div className="header-view-label" style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, flexShrink: 0 }}>
-        <span style={{ color: 'var(--t3)', fontWeight: 500 }}>{workspaceName}</span>
-        <span className="hidden sm:inline rounded-full border border-border px-1.5 py-px text-[10px] font-medium text-muted-foreground">{roleLabel}</span>
-        <span style={{ color: 'var(--b3)', fontSize: 11 }}>›</span>
-        <span style={{ color: 'var(--t1)', fontWeight: 700, fontSize: 13, letterSpacing: '-0.01em' }}>
-          {VIEW_LABELS[activeView]}
-        </span>
+      <div className="header-view-label flex shrink-0 items-center gap-2 text-[13px]">
+        <span className="font-medium text-mute">{workspaceName}</span>
+        <span className={cn(neutralPill, 'hidden sm:inline-flex')}>{roleLabel}</span>
+        <span className="text-line" aria-hidden>/</span>
+        <span className="text-[14px] font-semibold tracking-tight text-ink">{VIEW_LABELS[activeView]}</span>
       </div>
 
       {/* Center — hidden on mobile */}
-      <div className="header-stats" style={{
-        position: 'absolute', left: '50%', transform: 'translateX(-50%)',
-        display: 'flex', alignItems: 'center', gap: 10,
-      }}>
-        {/* #1 — sprint name larger */}
-        <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--t1)', letterSpacing: '-0.018em', whiteSpace: 'nowrap' }}>
-          {sprint.name}
-        </span>
-
-        <div className="section-rule" style={{ height: 14 }} />
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <div style={{ width: 80, height: 2, background: 'var(--s4)', borderRadius: 2, overflow: 'hidden' }}>
-            <motion.div
-              style={{ height: '100%', borderRadius: 2, background: hc.color }}
+      <div className="header-stats absolute left-1/2 hidden -translate-x-1/2 items-center gap-3 divide-x divide-line-soft xl:flex">
+        <span className="whitespace-nowrap text-[14px] font-semibold tracking-tight text-ink">{sprint.name}</span>
+        <div className="flex items-center gap-2 pl-3">
+          <div className="h-1.5 w-20 overflow-hidden rounded-full bg-paper-3">
+            <motion.div className={cn('h-full rounded-full', TONE_SOLID[tone])}
               initial={{ width: 0 }} animate={{ width: `${pct}%` }}
               transition={{ duration: 0.8, ease: 'easeOut' }}
             />
           </div>
-          <span style={{
-            fontSize: 11, color: 'var(--t2)', fontWeight: 600,
-            fontFamily: 'var(--font-mono), monospace', fontVariantNumeric: 'tabular-nums',
-          }}>{pct}%</span>
+          <span className="text-[12.5px] font-semibold tabular-nums text-ink-2">{pct}%</span>
         </div>
-
-        <div className="section-rule" style={{ height: 14 }} />
-
-        {/* #8 — health: pill shape for non-green states */}
-        <div style={{
-          display: 'flex', alignItems: 'center', gap: 5,
-          fontSize: 11, fontWeight: 700, color: hc.color,
-          padding: isGreen ? undefined : '3px 8px',
-          borderRadius: isGreen ? undefined : 'var(--r-ui)',
-          background: isGreen ? 'transparent' : hc.bg,
-          border: isGreen ? 'none' : `1px solid ${hc.bd}`,
-          transition: 'all 0.2s',
-        }}>
-          <div style={{
-            width: 5, height: 5, borderRadius: '50%', background: 'currentColor', flexShrink: 0,
-            animation: !isGreen ? 'pulseDot 1.8s ease-in-out infinite' : 'none',
-          }} />
-          {hc.label}
-        </div>
-
-        <div className="section-rule" style={{ height: 14 }} />
-
-        <span style={{ fontSize: 11, color: 'var(--t3)', fontFamily: 'var(--font-mono), monospace' }}>
-          {sprint.daysRemaining}d left
-        </span>
       </div>
 
       {/* Right */}
-      <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 6 }}>
+      <div className="ml-auto flex items-center gap-2">
         <AnimatePresence>
           {openEsc > 0 && (
             <motion.div
@@ -148,44 +88,26 @@ function Header({ settingsOpen, setSettingsOpen, onSidebarToggle }: { settingsOp
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: 8, scale: 0.92 }}
               transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 5, padding: '3px 8px',
-                borderRadius: 'var(--r-ui)',
-                background: 'color-mix(in srgb, var(--crit) 9%, transparent)', border: '1px solid color-mix(in srgb, var(--crit) 26%, transparent)',
-                fontSize: 11, color: 'var(--esc-t)', fontWeight: 700, cursor: 'default',
-                fontFamily: 'var(--font-mono), monospace',
-              }}
+              className={cn(pill, 'px-2.5 py-1 text-[12px] font-semibold', TONE_PILL.esc)}
+              title={`${openEsc} open escalation${openEsc === 1 ? '' : 's'}`}
             >
-              {/* #11 — strokeWidth 1.5 */}
-              <AlertTriangle size={10} strokeWidth={1.5} />
-              <span>{openEsc}</span>
+              <AlertTriangle size={12} strokeWidth={1.75} />
+              <span className="tabular-nums">{openEsc}</span>
             </motion.div>
           )}
         </AnimatePresence>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--t3)' }}>
-          <div className="live-dot" />
-          <Zap size={9} style={{ color: 'var(--act)' }} strokeWidth={2} />
-          <span style={{ fontWeight: 500 }}>Agent active</span>
+        <div className="hidden items-center gap-1.5 text-[12.5px] font-medium text-mute md:flex">
+          <span className="live-dot" />
+          <Zap size={12} className="text-agent-accent" strokeWidth={2} />
+          <span>Agent active</span>
         </div>
 
         {/* Help */}
-        <div style={{ position: 'relative' }}>
-          <button
-            onClick={() => setHelpOpen(v => !v)}
-            style={{
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              width: 28, height: 28, borderRadius: '50%',
-              background: helpOpen ? 'var(--act-bg)' : 'var(--muted)',
-              border: `1px solid ${helpOpen ? 'var(--act-bd)' : 'var(--border)'}`,
-              color: helpOpen ? 'var(--act)' : 'var(--muted-foreground)', cursor: 'pointer',
-              transition: 'all 0.1s',
-            }}
-            onMouseEnter={e => { if (!helpOpen) { e.currentTarget.style.color = 'var(--foreground)'; e.currentTarget.style.background = 'var(--s3)' } }}
-            onMouseLeave={e => { if (!helpOpen) { e.currentTarget.style.color = 'var(--muted-foreground)'; e.currentTarget.style.background = 'var(--muted)' } }}
-            title="Help & Tutorials"
-          >
-            <HelpCircle size={13} strokeWidth={1.5} />
+        <div className="relative">
+          <button onClick={() => setHelpOpen(v => !v)} title="Help & Tutorials" aria-label="Help and tutorials" aria-expanded={helpOpen}
+            className={cn(iconButton, helpOpen && 'bg-agent-tint text-agent-accent ring-agent-accent/30')}>
+            <HelpCircle size={15} strokeWidth={1.75} />
           </button>
           <AnimatePresence>
             {helpOpen && <SmartHelp onClose={() => setHelpOpen(false)} />}
@@ -193,50 +115,22 @@ function Header({ settingsOpen, setSettingsOpen, onSidebarToggle }: { settingsOp
         </div>
 
         {/* Settings */}
-        <button
-          onClick={() => setSettingsOpen(true)}
-          aria-label="Agent settings"
-          style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            width: 28, height: 28, borderRadius: '50%',
-            background: 'var(--muted)', border: '1px solid var(--border)',
-            color: 'var(--muted-foreground)', cursor: 'pointer',
-            transition: 'color 0.1s, background 0.1s',
-          }}
-          onMouseEnter={e => { e.currentTarget.style.color = 'var(--foreground)'; e.currentTarget.style.background = 'var(--s3)' }}
-          onMouseLeave={e => { e.currentTarget.style.color = 'var(--muted-foreground)'; e.currentTarget.style.background = 'var(--muted)' }}
-          title="Agent settings"
-        >
-          <Settings2 size={13} strokeWidth={1.5} />
+        <button onClick={() => setSettingsOpen(true)} aria-label="Agent settings" title="Agent settings" className={iconButton}>
+          <Settings2 size={15} strokeWidth={1.75} />
         </button>
 
         {/* Theme toggle — curtain sweep animation */}
-        <ThemeToggle variant="icon" buttonSize={28} duration={480} />
+        <ThemeToggle variant="icon" buttonSize={32} duration={480} />
 
         <AnimatePresence>
           {settingsOpen && <AgentSettings onClose={() => setSettingsOpen(false)} />}
         </AnimatePresence>
 
-        <button
-          className="header-search-btn"
-          onClick={() => setIsOpen(true)}
-          style={{
-            display: 'flex', alignItems: 'center', gap: 6, padding: '4px 9px',
-            borderRadius: 'var(--r-ui)', background: 'var(--s2)', border: '1px solid var(--b2)',
-            color: 'var(--t3)', fontSize: 11, cursor: 'pointer',
-            transition: 'border-color 0.1s, color 0.1s', fontFamily: 'var(--font-sans), sans-serif',
-          }}
-          onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--b3)'; e.currentTarget.style.color = 'var(--t2)' }}
-          onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--b2)'; e.currentTarget.style.color = 'var(--t3)' }}
-        >
-          {/* #11 — strokeWidth 1.5 */}
-          <Search size={10} strokeWidth={1.5} />
+        <button className="header-search-btn flex h-8 items-center gap-2 rounded-full bg-paper-2 pl-3 pr-1.5 text-[12.5px] text-mute ring-1 ring-inset ring-line-soft transition-colors hover:text-ink"
+          onClick={() => setIsOpen(true)}>
+          <Search size={13} strokeWidth={1.75} />
           <span>Search</span>
-          <kbd style={{
-            fontFamily: 'var(--font-mono), monospace', fontSize: 9, padding: '1px 4px',
-            background: 'var(--card)', border: '1px solid var(--b2)', borderRadius: 3,
-            color: 'var(--t3)', lineHeight: 1.5,
-          }}>⌘K</kbd>
+          <kbd className="rounded-full bg-paper px-1.5 py-0.5 font-sans text-[11px] text-mute ring-1 ring-inset ring-line-soft">⌘K</kbd>
         </button>
 
         <UserMenu />
@@ -318,7 +212,7 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
 
   return (
-    <div style={{ display: 'flex', height: '100vh', width: '100vw', overflow: 'hidden', background: 'var(--bg)', color: 'var(--t1)' }}>
+    <div className="flex h-screen w-screen overflow-hidden bg-paper-2 text-ink">
       {/* Backdrop for sidebar drawer on compact screens */}
       {sidebarOpen && (
         <div
@@ -329,7 +223,7 @@ export default function App() {
 
       <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Header
           settingsOpen={settingsOpen}
           setSettingsOpen={setSettingsOpen}
@@ -338,7 +232,7 @@ export default function App() {
         <SyncBanner />
         <ReturnNotice />
         <ArchiveBanner />
-        <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }}>
+        <div className="flex flex-1 overflow-hidden">
           <Dashboard />
         </div>
       </div>

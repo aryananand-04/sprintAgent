@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import type { Task } from '../../types'
 import { useSprintStore } from '../../store/useSprintStore'
 import { useCan } from '../auth/SessionProvider'
+import { cn } from '../../lib/utils'
 
 const hoursLeft = (until: string, now: number) => Math.max(0, Math.ceil((new Date(until).getTime() - now) / 3_600_000))
 
@@ -25,17 +26,17 @@ export function SuggestionStrip({ task, aboveFooter = false }: { task: Task; abo
   if (!member) return null
   const stop = (e: React.MouseEvent) => e.stopPropagation()
   // On the board it sits just above the card's footer (which has its own rule); elsewhere it opens one.
-  const frame = aboveFooter ? 'mb-2' : 'mt-1.5 border-t border-[var(--b0)] pt-1.5'
+  const frame = cn('flex items-center justify-between gap-2 rounded-lg bg-agent-tint py-1 pl-2.5 pr-1 text-[12px]', aboveFooter ? 'mb-2.5' : 'mt-2')
 
   if (suggestion.mode === 'shadow' && !task.assigneeId) {
     return (
-      <div className={`${frame} flex items-center justify-between gap-2 text-[10px]`} onClick={stop}>
-        <span className="truncate text-[var(--t3)]">
-          Agent suggests <span className="font-semibold text-[var(--t2)]">{member.name.split(' ')[0]}</span>
-          {suggestion.confidence != null && <span className="font-mono"> · {suggestion.confidence}%</span>}
+      <div className={frame} onClick={stop}>
+        <span className="truncate text-agent-ink">
+          Agent suggests <span className="font-semibold">{member.name.split(' ')[0]}</span>
+          {suggestion.confidence != null && <span className="tabular-nums opacity-75"> · {suggestion.confidence}%</span>}
         </span>
         {canManage && (
-          <button type="button" className="btn btn-secondary shrink-0 !px-2 !py-0.5 !text-[10px]"
+          <button type="button" className="btn btn-secondary !h-6 shrink-0 !px-2.5 !text-[11.5px]"
             aria-label={`Accept: assign ${task.title} to ${member.name}`} onClick={() => assign(task.id, member.id)}>
             Accept
           </button>
@@ -48,10 +49,10 @@ export function SuggestionStrip({ task, aboveFooter = false }: { task: Task; abo
     const left = hoursLeft(suggestion.undoUntil, now)
     if (!left) return null
     return (
-      <div className={`${frame} flex items-center justify-between gap-2 text-[10px]`} onClick={stop}>
-        <span className="truncate text-[var(--t3)]">Assigned by the agent · {left}h to undo</span>
+      <div className={frame} onClick={stop}>
+        <span className="truncate text-agent-ink">Assigned by the agent · <span className="tabular-nums">{left}h</span> to undo</span>
         {canManage && (
-          <button type="button" className="btn btn-secondary shrink-0 !px-2 !py-0.5 !text-[10px]"
+          <button type="button" className="btn btn-secondary !h-6 shrink-0 !px-2.5 !text-[11.5px]"
             aria-label={`Undo the agent's assignment of ${task.title}`} onClick={() => undo(task.id, suggestion.previousMemberId)}>
             Undo
           </button>

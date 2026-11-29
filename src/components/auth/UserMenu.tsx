@@ -29,7 +29,7 @@ export function UserMenu() {
     <div ref={ref} className="relative">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}
         aria-label={`Account menu for ${user.name}`}
-        className="flex h-7 w-7 items-center justify-center overflow-hidden rounded-full border border-border bg-muted text-[10px] font-semibold text-foreground">
+        className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-full bg-paper-2 text-[11px] font-semibold text-ink ring-1 ring-inset ring-line-soft">
         {user.avatarUrl
           // eslint-disable-next-line @next/next/no-img-element -- avatar host varies by provider
           ? <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" />
@@ -37,18 +37,18 @@ export function UserMenu() {
       </button>
 
       {open && (
-        <div role="menu" className="absolute right-0 top-9 z-50 w-64 rounded-xl border border-border bg-popover p-1.5 text-sm shadow-lg">
+        <div role="menu" className="absolute right-0 top-9 z-50 w-64 rounded-2xl bg-paper p-1.5 text-sm shadow-lift ring-1 ring-line">
           <div className="px-2.5 py-2">
             <p className="truncate font-medium text-foreground">{user.name}</p>
             <p className="truncate text-xs text-muted-foreground">{user.email}</p>
           </div>
           <div className="my-1 h-px bg-border" />
-          <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Workspaces</p>
+          <p className="px-2.5 pb-1 pt-1.5 text-[12px] font-medium text-mute">Workspaces</p>
           {memberships.map((m) => (
             <form key={m.workspace.id} action={switchWorkspace}>
               <input type="hidden" name="workspaceId" value={m.workspace.id} />
               <button type="submit" role="menuitem"
-                className="flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left hover:bg-muted">
+                className="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left hover:bg-paper-2">
                 <span className="truncate text-foreground">{m.workspace.name}</span>
                 <span className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                   {ROLE_LABEL[m.role]}

@@ -105,7 +105,7 @@
   ::before,
   ::backdrop,
   ::file-selector-button {
-    border-color: var(--color-gray-200, currentcolor);
+    border-color: var(--line);
   }
 }
 
@@ -115,116 +115,116 @@
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 2px 6px;
-  border-radius: 3px;
+  padding: 3px 8px;
+  border-radius: 999px;
   font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.05em;
-  font-family: var(--font-mono), monospace;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: var(--font-sans), sans-serif;
   line-height: 1;
   white-space: nowrap;
 }
 
 @utility chip-act {
-  background: var(--act-bg);
-  border: 1px solid var(--act-bd);
-  color: var(--act-t);
+  background: var(--act-tint);
+  color: var(--act-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--act-accent) 18%, transparent);
 }
 
 @utility chip-ask {
-  background: var(--ask-bg);
-  border: 1px solid var(--ask-bd);
-  color: var(--ask-t);
+  background: var(--ask-tint);
+  color: var(--ask-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ask-accent) 18%, transparent);
 }
 
 @utility chip-esc {
-  background: var(--esc-bg);
-  border: 1px solid var(--esc-bd);
-  color: var(--esc-t);
+  background: var(--esc-tint);
+  color: var(--esc-accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--esc-accent) 18%, transparent);
 }
 
 @utility stamp {
   display: inline-flex;
   align-items: center;
-  padding: 2px 6px;
-  border-radius: 3px;
-  font-size: 9px;
-  font-weight: 900;
-  letter-spacing: 0.1em;
-  font-family: var(--font-mono), monospace;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  font-family: var(--font-sans), sans-serif;
   text-transform: uppercase;
   line-height: 1;
 }
 
 @utility stamp-crit {
-  background: var(--crit);
-  color: #fff;
+  background: var(--esc-tint);
+  color: var(--esc-accent);
 }
 
 @utility stamp-warn {
-  background: var(--warn);
-  color: #fff;
+  background: var(--ask-tint);
+  color: var(--ask-accent);
 }
 
 @utility stamp-ok {
-  background: var(--ok);
-  color: #fff;
+  background: var(--act-tint);
+  color: var(--act-accent);
 }
 
 @utility card {
   background: var(--card);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line-soft);
   border-radius: var(--r-card);
-  box-shadow: 0 1px 3px rgba(20, 19, 17, 0.08);
+  box-shadow: var(--shadow-soft);
 }
 
 @utility card-interactive {
   background: var(--card);
-  border: 1px solid var(--border);
+  border: 1px solid var(--line-soft);
   border-radius: var(--r-card);
-  box-shadow: 0 1px 3px rgba(20, 19, 17, 0.07);
+  box-shadow: var(--shadow-soft);
   cursor: pointer;
-  transition:
-    border-color 0.12s,
-    box-shadow 0.12s;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
   &:hover {
-    border-color: var(--muted-foreground);
-    box-shadow: 0 2px 8px rgba(20, 19, 17, 0.12);
+    border-color: var(--line);
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-1px);
   }
   &:active {
-    transform: translateY(1px);
+    transform: translateY(0);
   }
 }
 
 @utility nav-item {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 10px;
+  gap: 10px;
+  padding: 7px 10px;
   border-radius: var(--r-ui);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
-  color: var(--muted-foreground);
+  color: var(--ink-2);
   cursor: pointer;
-  transition:
-    color 0.1s,
-    background 0.1s;
+  transition: color 0.12s, background 0.12s;
   user-select: none;
   border: none;
   background: transparent;
   width: 100%;
+  & svg { color: var(--mute); }
   &:hover {
-    color: var(--foreground);
-    background: var(--muted);
+    color: var(--ink);
+    background: var(--paper-3);
   }
 }
 
 @utility nav-item-active {
-  color: var(--act) !important;
-  background: var(--act-bg) !important;
+  color: var(--ink) !important;
+  background: var(--paper) !important;
   font-weight: 600;
+  box-shadow: var(--shadow-soft);
   & svg {
-    color: var(--act) !important;
+    color: var(--agent-accent) !important;
   }
 }
 
@@ -233,28 +233,28 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 6px 12px;
+  height: 34px;
+  padding: 0 14px;
   border-radius: var(--r-ui);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 550;
   cursor: pointer;
-  transition:
-    background 0.12s,
-    border-color 0.12s,
-    transform 0.08s;
-  border: 1px solid transparent;
+  transition: background 0.15s, box-shadow 0.15s, transform 0.08s, color 0.15s;
+  border: none;
   font-family: var(--font-sans), sans-serif;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--agent-accent);
+  }
 }
 
 @utility btn-primary {
-  background: var(--act);
-  color: #fff;
-  box-shadow:
-    0 1px 2px rgba(20, 19, 17, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  background: var(--ink);
+  color: var(--paper);
   &:hover {
-    filter: brightness(1.08);
+    background: var(--ink-2);
   }
   &:active {
     transform: scale(0.98);
@@ -266,14 +266,11 @@
 }
 
 @utility btn-secondary {
-  background: var(--background);
-  color: var(--muted-foreground);
-  border-color: var(--border);
-  box-shadow: 0 1px 2px rgba(20, 19, 17, 0.06);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--line);
   &:hover {
-    border-color: var(--muted-foreground);
-    color: var(--foreground);
-    background: var(--muted);
+    background: var(--paper-2);
   }
   &:active {
     transform: scale(0.98);
@@ -285,11 +282,10 @@
 }
 
 @utility label {
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--mute);
 }
 
 @utility live-dot {
@@ -364,8 +360,8 @@
 }
 
 .tab-item-active {
-  color: var(--act) !important;
-  border-bottom-color: var(--act) !important;
+  color: var(--ink) !important;
+  border-bottom-color: var(--ink) !important;
   font-weight: 600;
 }
 
@@ -406,17 +402,19 @@
 }
 
 @utility heading-lg {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.018em;
-  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 560;
+  letter-spacing: -0.025em;
+  color: var(--ink);
 }
 
 @utility heading-md {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  color: var(--ink);
 }
 
 @utility heading-sm {
@@ -447,52 +445,32 @@
    shadcn zinc palette — light mode
    Custom product tokens map directly to zinc values.
 ═══════════════════════════════════════════════════ */
-  :root {
-    /* Remapped onto the brand system (src/styles/brand.css): warm paper + ink, decision palettes. */
-    --background: #fdfcf9; --foreground: #141311;
-    --card: #fdfcf9; --card-foreground: #141311;
-    --popover: #fdfcf9; --popover-foreground: #141311;
-    --primary: #141311; --primary-foreground: #fdfcf9;
-    --secondary: #f4f2ec; --secondary-foreground: #141311;
-    --muted: #f4f2ec; --muted-foreground: #5e5b55;
-    --accent: #f4f2ec; --accent-foreground: #141311;
-    --destructive: #c2331f; --destructive-foreground: #fdfcf9;
-    --border: #e5e1d8; --input: #e5e1d8; --ring: #0b6e64;
-    --radius: 0.625rem;
-    --bg: #f4f2ec;
-    --s0: #f4f2ec; --s1: #fdfcf9; --s2: #f4f2ec; --s3: #ebe8e0; --s4: #dedad1;
-    --b0: rgba(20, 19, 17, 0.04); --b1: rgba(20, 19, 17, 0.09); --b2: rgba(20, 19, 17, 0.16); --b3: rgba(20, 19, 17, 0.3);
-    --t1: #141311; --t2: #5e5b55; --t3: #706c65;
-    --act: #5f7100; --act-bg: #f3f7d4; --act-bd: rgba(95, 113, 0, 0.26); --act-t: #4a5800;
-    --ask: #9a4d00; --ask-bg: #fcefdd; --ask-bd: rgba(154, 77, 0, 0.26); --ask-t: #7a3d00;
-    --esc: #c2331f; --esc-bg: #fce8e4; --esc-bd: rgba(194, 51, 31, 0.26); --esc-t: #9c2615;
-    --ok: #2c7a3f; --warn: #9a4d00; --crit: #c2331f;
-    --r-ui: calc(var(--radius) * 0.75);
+  /* One design system: every app token is an alias of a brand token (src/styles/brand.css), so the
+     product, the site, auth pages and shared receipts can't drift apart. Change colours there, not here. */
+  :root, html.dark {
+    --background: var(--paper); --foreground: var(--ink);
+    --card: var(--paper); --card-foreground: var(--ink);
+    --popover: var(--paper); --popover-foreground: var(--ink);
+    --primary: var(--ink); --primary-foreground: var(--paper);
+    --secondary: var(--paper-2); --secondary-foreground: var(--ink);
+    --muted: var(--paper-2); --muted-foreground: var(--mute);
+    --accent: var(--paper-2); --accent-foreground: var(--ink);
+    --destructive: var(--esc-accent); --destructive-foreground: var(--paper);
+    --border: var(--line); --input: var(--line); --ring: var(--agent-accent);
+    --radius: 0.875rem;
+    --bg: var(--paper-2);
+    --s0: var(--paper-2); --s1: var(--paper); --s2: var(--paper-2); --s3: var(--paper-3); --s4: var(--line);
+    --b0: var(--line-soft); --b1: var(--line); --b2: color-mix(in srgb, var(--ink) 16%, transparent); --b3: color-mix(in srgb, var(--ink) 30%, transparent);
+    --t1: var(--ink); --t2: var(--ink-2); --t3: var(--mute);
+    --act: var(--act-accent); --act-bg: var(--act-tint); --act-bd: color-mix(in srgb, var(--act-accent) 26%, transparent); --act-t: var(--act-accent);
+    --ask: var(--ask-accent); --ask-bg: var(--ask-tint); --ask-bd: color-mix(in srgb, var(--ask-accent) 26%, transparent); --ask-t: var(--ask-accent);
+    --esc: var(--esc-accent); --esc-bg: var(--esc-tint); --esc-bd: color-mix(in srgb, var(--esc-accent) 26%, transparent); --esc-t: var(--esc-accent);
+    --agent: var(--agent-accent); --agent-bg: var(--agent-tint);
+    --ok: var(--act-accent); --warn: var(--ask-accent); --crit: var(--esc-accent);
+    --r-ui: 0.75rem;
     --r-card: var(--radius);
   }
-
-  /* ═══════════════════════════════════════════
-   shadcn zinc — dark mode (html.dark)
-═══════════════════════════════════════════ */
-  html.dark {
-    --background: #121110; --foreground: #f5f3ee;
-    --card: #1c1b19; --card-foreground: #f5f3ee;
-    --popover: #1c1b19; --popover-foreground: #f5f3ee;
-    --primary: #f5f3ee; --primary-foreground: #121110;
-    --secondary: #24221f; --secondary-foreground: #f5f3ee;
-    --muted: #24221f; --muted-foreground: #b3ada2;
-    --accent: #24221f; --accent-foreground: #f5f3ee;
-    --destructive: #ff8a76; --destructive-foreground: #121110;
-    --border: #2f2c28; --input: #2f2c28; --ring: #5fd3c2;
-    --bg: #121110;
-    --s0: #161514; --s1: #1c1b19; --s2: #24221f; --s3: #2f2c28; --s4: #3d3a35;
-    --b0: rgba(255, 255, 255, 0.04); --b1: rgba(255, 255, 255, 0.08); --b2: rgba(255, 255, 255, 0.14); --b3: rgba(255, 255, 255, 0.24);
-    --t1: #f5f3ee; --t2: #b3ada2; --t3: #958f85;
-    --act: #c6dc3c; --act-bg: rgba(198, 220, 60, 0.1); --act-bd: rgba(198, 220, 60, 0.26); --act-t: #d9ec6a;
-    --ask: #ffae5c; --ask-bg: rgba(255, 174, 92, 0.1); --ask-bd: rgba(255, 174, 92, 0.26); --ask-t: #ffc58a;
-    --esc: #ff8a76; --esc-bg: rgba(255, 138, 118, 0.1); --esc-bd: rgba(255, 138, 118, 0.26); --esc-t: #ffb3a6;
-    --ok: #6fd08a; --warn: #ffae5c; --crit: #ff8a76;
-  }
+  html.dark { --card: var(--paper-2); --popover: var(--paper-2); --bg: var(--paper); --s1: var(--paper-2); --s2: var(--paper-3); }
 
   /* ─── Base ─────────────────────────────────── */
 }
@@ -506,18 +484,18 @@
     color: var(--t1);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.5;
     letter-spacing: -0.003em;
     font-feature-settings: 'kern' 1, 'liga' 1;
   }
 
-  ::selection { background: color-mix(in srgb, var(--act) 15%, transparent); color: var(--t1); }
+  ::selection { background: color-mix(in srgb, var(--agent-accent) 18%, transparent); color: var(--t1); }
 
   ::-webkit-scrollbar       { width: 4px; height: 4px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--act) 22%, transparent); border-radius: 4px; }
-  ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--act) 38%, transparent); }
+  ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--mute); }
 
   html.dark ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.10); }
   html.dark ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.20); }

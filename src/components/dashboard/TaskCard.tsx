@@ -1,16 +1,17 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 // SPDX-FileCopyrightText: 2026 Akchhya Singh & Aryan Anand
-import { avatarColor } from '../../lib/avatarColors'
 import { useState, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { AlertCircle, Zap, Beaker, Palette, Clock, Wrench, GitBranch, Plus, X, Star } from 'lucide-react'
+import { AlertCircle, Zap, Beaker, Palette, Clock, Wrench, GitBranch, Plus, X } from 'lucide-react'
 import type { Task } from '../../types'
 import { useSprintStore } from '../../store/useSprintStore'
 import { findBestAssignee } from '../../logic/assign'
-import { GaugeCircle } from '../ui/GaugeCircle'
-import { loadColor } from '../../lib/loadColor'
 import { SuggestionStrip } from './SuggestionStrip'
+import { cn } from '../../lib/utils'
+import { Avatar } from './Avatar'
+import { MemberOption } from './MemberOption'
+import { DECISION_BAND, DECISION_PILL, TONE_PILL, decisionLabel, ghostButton, neutralPill, pill } from './styles'
 
 const TYPE_META: Record<string, { icon: React.ElementType; label: string }> = {
   bug:     { icon: AlertCircle, label: 'Bug' },
@@ -22,20 +23,6 @@ const TYPE_META: Record<string, { icon: React.ElementType; label: string }> = {
   chore:   { icon: Wrench,      label: 'Chore' },
 }
 
-const DECISION_BAND: Record<string, string> = {
-  ACT:     'var(--act)',
-  ASK:     'var(--ask)',
-  ESCALATE:'var(--esc)',
-}
-
-const URGENCY_COLOR: Record<string, string> = {
-  critical: 'var(--crit)',
-  high:     'var(--warn)',
-  medium:   'var(--t3)',
-  low:      'var(--t3)',
-}
-
-
 interface TaskCardProps { task: Task; compact?: boolean }
 
 export function TaskCard({ task, compact = false }: TaskCardProps) {
@@ -43,7 +30,6 @@ export function TaskCard({ task, compact = false }: TaskCardProps) {
   const assignee = team.find(m => m.id === task.assigneeId)
   const meta = TYPE_META[task.type] ?? TYPE_META.chore
   const Icon = meta.icon
-  const bandColor = task.decision ? DECISION_BAND[task.decision] : undefined
   const isBlocked = task.status === 'blocked'
 
   const [assignOpen, setAssignOpen] = useState(false)
@@ -88,6 +74,12 @@ export function TaskCard({ task, compact = false }: TaskCardProps) {
     return { position: 'fixed', top, left, width: panelW, maxHeight: 460, zIndex: 9993 }
   }
 
+  const urgent = task.urgency === 'critical' || task.urgency === 'high'
+  const urgencyPill = urgent && <span className={cn(pill, 'font-semibold capitalize', task.urgency === 'critical' ? TONE_PILL.esc : TONE_PILL.ask)}>{task.urgency}</span>
+  const decisionPill = task.decision && (
+    <span className={cn(pill, 'shrink-0 font-semibold uppercase tracking-[0.08em] ring-1 ring-inset', DECISION_PILL[task.decision])}>{decisionLabel(task.decision)}</span>
+  )
+
   return (
     <>
       <motion.div
@@ -98,126 +90,71 @@ export function TaskCard({ task, compact = false }: TaskCardProps) {
         exit={{ opacity: 0, scale: 0.98 }}
         transition={{ duration: 0.12 }}
         onClick={() => { if (!assignOpen) { selectTask(task.id); setTriagePanelOpen(true) } }}
-        className="card-interactive"
-        style={{ position: 'relative', overflow: 'hidden', zIndex: assignOpen ? 9992 : undefined }}
+        className={cn('card-interactive relative overflow-hidden', assignOpen && 'z-[9992]')}
       >
-        {bandColor && <div style={{ height: 2, background: bandColor }} />}
+        {task.decision && <div aria-hidden className={cn('absolute inset-y-2.5 left-0 w-[3px] rounded-r-full', DECISION_BAND[task.decision])} />}
 
-        <div style={{ padding: compact ? '7px 9px' : '9px 11px' }}>
+        <div className={compact ? 'px-3 py-2.5' : 'px-3.5 py-3'}>
           {compact ? (
             <>
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 6, justifyContent: 'space-between' }}>
-                <p style={{
-                  fontSize: 11, fontWeight: 500, color: isBlocked ? 'var(--crit)' : 'var(--t1)',
-                  lineHeight: 1.38, letterSpacing: '-0.008em',
-                  flex: 1, minWidth: 0,
-                  display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
-                }}>
+              <div className="flex items-start justify-between gap-2">
+                <p className={cn('line-clamp-2 min-w-0 flex-1 text-[13px] font-medium leading-snug tracking-[-0.008em]', isBlocked ? 'text-esc-accent' : 'text-ink')}>
                   {task.title}
                 </p>
                 {task.goalAlignment !== undefined && task.goalAlignment <= 3 && (
-                  <span style={{ fontSize: 8, fontWeight: 800, padding: '1px 5px', borderRadius: 3, background: 'rgba(220,38,38,0.10)', border: '1px solid rgba(220,38,38,0.26)', color: 'var(--crit)', fontFamily: 'var(--font-mono), monospace', letterSpacing: '0.05em', flexShrink: 0, marginTop: 1 }}>
-                    OFF-GOAL
-                  </span>
+                  <span className={cn(pill, 'mt-px shrink-0 font-semibold', TONE_PILL.esc)}>Off goal</span>
                 )}
-                {task.decision && (
-                  <span className={`chip chip-${task.decision === 'ACT' ? 'act' : task.decision === 'ASK' ? 'ask' : 'esc'}`} style={{ flexShrink: 0, marginTop: 1 }}>
-                    {task.decision === 'ESCALATE' ? 'ESC' : task.decision}
-                  </span>
-                )}
+                {decisionPill}
               </div>
               {task.storyPoints && (
-                <div style={{ marginTop: 4, display: 'flex', alignItems: 'center', gap: 5 }}>
-                  {(task.urgency === 'critical' || task.urgency === 'high') && (
-                    <span style={{ fontSize: 9, fontWeight: 700, color: URGENCY_COLOR[task.urgency], letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-                      {task.urgency}
-                    </span>
-                  )}
-                  <span style={{ fontSize: 10, color: 'var(--t3)', fontFamily: 'var(--font-mono), monospace', marginLeft: 'auto' }}>
-                    {task.storyPoints}pt
-                  </span>
+                <div className="mt-1.5 flex items-center gap-1.5">
+                  {urgencyPill}
+                  <span className="ml-auto text-[12px] tabular-nums text-mute">{task.storyPoints} pt</span>
                 </div>
               )}
             </>
           ) : (
             <>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <Icon size={9} style={{ color: 'var(--t3)', flexShrink: 0 }} strokeWidth={1.5} />
-                  <span style={{ fontSize: 9, fontWeight: 700, color: 'var(--t3)', textTransform: 'uppercase', letterSpacing: '0.07em' }}>{meta.label}</span>
-                  {(task.urgency === 'critical' || task.urgency === 'high') && (
-                    <span style={{ fontSize: 9, color: URGENCY_COLOR[task.urgency], fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
-                      · {task.urgency}
-                    </span>
-                  )}
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  <span className={cn(neutralPill, 'gap-1')}><Icon size={11} strokeWidth={1.75} />{meta.label}</span>
+                  {urgencyPill}
                 </div>
-                {task.decision && (
-                  <span className={`chip chip-${task.decision === 'ACT' ? 'act' : task.decision === 'ASK' ? 'ask' : 'esc'}`}>
-                    {task.decision === 'ESCALATE' ? 'ESC' : task.decision}
-                  </span>
-                )}
+                {decisionPill}
               </div>
 
-              <p className="truncate-2" style={{ fontSize: 12, fontWeight: 500, color: 'var(--t1)', lineHeight: 1.42, letterSpacing: '-0.008em', marginBottom: 6 }}>
-                {task.title}
-              </p>
+              <p className="mb-2 line-clamp-2 text-[13.5px] font-medium leading-snug tracking-[-0.008em] text-ink">{task.title}</p>
 
-              {/* Footer row */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                {/* Assignee + assign button */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5">
                   {assignee ? (
                     <>
-                      <div style={{
-                        width: 14, height: 14, borderRadius: '50%', flexShrink: 0,
-                        background: avatarColor(assignee.color),
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        fontSize: 7, fontWeight: 800, color: '#fff',
-                      }}>{assignee.initials}</div>
-                      <span style={{ fontSize: 10, color: 'var(--t3)' }}>{assignee.name.split(' ')[0]}</span>
+                      <Avatar member={assignee} size={20} />
+                      <span className="text-[12px] text-ink-2">{assignee.name.split(' ')[0]}</span>
                     </>
                   ) : (
-                    <span style={{ fontSize: 10, color: 'var(--t3)' }}>Unassigned</span>
+                    <span className="text-[12px] text-mute">Unassigned</span>
                   )}
-                  {/* + assign button */}
-                  <button
-                    onClick={openAssign}
-                    style={{
-                      width: 16, height: 16, borderRadius: '50%', flexShrink: 0,
-                      background: 'var(--s3)', border: '1px solid var(--b2)',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      cursor: 'pointer', transition: 'all 0.1s',
-                    }}
-                    onMouseEnter={e => { e.currentTarget.style.background = 'var(--act)'; e.currentTarget.style.borderColor = 'var(--act)' }}
-                    onMouseLeave={e => { e.currentTarget.style.background = 'var(--s3)'; e.currentTarget.style.borderColor = 'var(--b2)' }}
-                    title="Assign member"
-                  >
-                    <Plus size={9} strokeWidth={2.5} style={{ color: 'var(--t2)' }} />
+                  <button onClick={openAssign} title="Assign member" aria-label="Assign a team member"
+                    className="flex h-5 w-5 items-center justify-center rounded-full border border-dashed border-line bg-paper-2 text-mute transition-colors hover:border-agent-accent hover:text-agent-accent">
+                    <Plus size={10} strokeWidth={2.25} />
                   </button>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  {task.storyPoints && (
-                    <span style={{ fontSize: 10, color: 'var(--t3)', fontFamily: 'var(--font-mono), monospace' }}>{task.storyPoints}pt</span>
-                  )}
+                <div className="flex items-center gap-2 text-[12px] tabular-nums">
+                  {task.storyPoints && <span className="text-mute">{task.storyPoints} pt</span>}
                   {task.confidence !== undefined && (
-                    <span style={{
-                      fontSize: 10, fontFamily: 'var(--font-mono), monospace', fontWeight: 700,
-                      color: task.confidence >= 75 ? 'var(--ok)' : task.confidence >= 55 ? 'var(--warn)' : 'var(--crit)',
-                    }}>{task.confidence}%</span>
+                    <span className={cn('font-semibold', task.confidence >= 75 ? 'text-act-accent' : task.confidence >= 55 ? 'text-ask-accent' : 'text-esc-accent')}>{task.confidence}%</span>
                   )}
-                  {task.dependencies.length + task.externalBlockers.length > 0 && <GitBranch size={9} style={{ color: 'var(--t3)' }} />}
+                  {task.dependencies.length + task.externalBlockers.length > 0 && <GitBranch size={12} className="text-mute" aria-label="Has dependencies" />}
                 </div>
               </div>
 
               <SuggestionStrip task={task} />
 
               {task.isAdHoc && task.adHocResolution && (
-                <div style={{ marginTop: 5, paddingTop: 5, borderTop: '1px solid var(--b0)' }}>
-                  <span style={{
-                    fontSize: 9, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em',
-                    color: task.adHocResolution === 'absorb' ? 'var(--ok)' : task.adHocResolution === 'swap' ? 'var(--warn)' : 'var(--esc-t)',
-                  }}>
+                <div className="mt-2 border-t border-line-soft pt-2">
+                  <span className={cn(pill, 'font-semibold', task.adHocResolution === 'absorb' ? TONE_PILL.act : task.adHocResolution === 'swap' ? TONE_PILL.ask : TONE_PILL.esc)}>
                     {task.adHocResolution === 'absorb' ? 'Absorbed' : task.adHocResolution === 'swap' ? 'Swapped' : 'Escalated'}
                   </span>
                 </div>
@@ -231,107 +168,33 @@ export function TaskCard({ task, compact = false }: TaskCardProps) {
       {assignOpen && createPortal(
         <AnimatePresence>
           <>
-            {/* Blue backdrop — covers everything except card (card has higher z-index) */}
             <motion.div
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               transition={{ duration: 0.15 }}
               onClick={() => setAssignOpen(false)}
-              style={{
-                position: 'fixed', inset: 0, zIndex: 9990,
-                background: 'rgba(9, 40, 140, 0.38)',
-                backdropFilter: 'blur(2px)',
-              }}
+              className="fixed inset-0 z-[9990] bg-ink/20 backdrop-blur-[2px]"
             />
-
-            {/* Member list panel */}
             <motion.div
               initial={{ opacity: 0, y: 6, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 4, scale: 0.97 }}
               transition={{ type: 'spring', stiffness: 340, damping: 28 }}
-              style={{
-                ...getPanelStyle(),
-                background: 'var(--card)',
-                border: '1px solid var(--border)',
-                borderRadius: 10,
-                boxShadow: '0 12px 40px rgba(0,0,0,0.28)',
-                display: 'flex', flexDirection: 'column',
-                overflow: 'hidden',
-              }}
+              style={getPanelStyle()}
+              className="flex flex-col overflow-hidden rounded-2xl bg-paper shadow-lift ring-1 ring-line"
             >
-              {/* Header */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '11px 14px', borderBottom: '1px solid var(--border)', flexShrink: 0 }}>
-                <div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--t1)', letterSpacing: '-0.01em' }}>Assign to</div>
-                  <div style={{ fontSize: 10, color: 'var(--t3)', marginTop: 1 }}>{task.title.slice(0, 36)}{task.title.length > 36 ? '…' : ''}</div>
+              <div className="flex shrink-0 items-center justify-between border-b border-line-soft px-4 py-3">
+                <div className="min-w-0">
+                  <div className="text-[14px] font-semibold tracking-tight text-ink">Assign to</div>
+                  <div className="truncate text-[12px] text-mute">{task.title}</div>
                 </div>
-                <button onClick={() => setAssignOpen(false)} aria-label="Close assignee picker" style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--t3)', display: 'flex', padding: 3, borderRadius: 4 }}
-                  onMouseEnter={e => (e.currentTarget.style.color = 'var(--t1)')}
-                  onMouseLeave={e => (e.currentTarget.style.color = 'var(--t3)')}>
-                  <X size={13} strokeWidth={1.5} />
+                <button onClick={() => setAssignOpen(false)} aria-label="Close assignee picker" className={ghostButton}>
+                  <X size={14} strokeWidth={1.75} />
                 </button>
               </div>
-
-              {/* Members list */}
-              <div style={{ overflowY: 'auto', flex: 1 }}>
-                {sorted.map((m, i) => {
-                  const isBest = m.id === best?.memberId
-                  const lc = loadColor(m.currentLoad)
-                  const isAssigned = m.id === task.assigneeId
-                  return (
-                    <button
-                      key={m.id}
-                      onClick={() => handleAssign(m.id)}
-                      style={{
-                        width: '100%', display: 'flex', alignItems: 'center', gap: 10,
-                        padding: '9px 14px', textAlign: 'left', cursor: 'pointer',
-                        background: isAssigned ? 'var(--act-bg)' : i === 0 && isBest ? 'var(--s1)' : 'transparent',
-                        border: 'none', borderBottom: '1px solid var(--b0)',
-                        transition: 'background 0.1s',
-                      }}
-                      onMouseEnter={e => { if (!isAssigned) e.currentTarget.style.background = 'var(--muted)' }}
-                      onMouseLeave={e => { e.currentTarget.style.background = isAssigned ? 'var(--act-bg)' : i === 0 && isBest ? 'var(--s1)' : 'transparent' }}
-                    >
-                      {/* Avatar */}
-                      <div style={{
-                        width: 30, height: 30, borderRadius: '50%', flexShrink: 0,
-                        background: avatarColor(m.color),
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        fontSize: 10, fontWeight: 800, color: '#fff',
-                        boxShadow: isBest ? `0 0 0 2px var(--act)` : undefined,
-                      }}>{m.initials}</div>
-
-                      {/* Name + role */}
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--t1)', letterSpacing: '-0.01em' }}>{m.name}</span>
-                          {isBest && (
-                            <span style={{
-                              fontSize: 8, fontWeight: 800, padding: '1px 5px', borderRadius: 3,
-                              background: 'var(--act-bg)', border: '1px solid var(--act-bd)',
-                              color: 'var(--act-t)', fontFamily: 'var(--font-mono), monospace',
-                              display: 'flex', alignItems: 'center', gap: 3,
-                            }}>
-                              <Star size={6} strokeWidth={2} style={{ color: 'var(--act)' }} /> Best fit
-                            </span>
-                          )}
-                          {isAssigned && (
-                            <span style={{ fontSize: 8, fontWeight: 800, padding: '1px 5px', borderRadius: 3, background: 'var(--act)', color: '#fff', fontFamily: 'var(--font-mono), monospace' }}>
-                              Assigned
-                            </span>
-                          )}
-                        </div>
-                        <div style={{ fontSize: 10, color: 'var(--t3)', marginTop: 1 }}>{m.role}</div>
-                      </div>
-
-                      {/* Load gauge */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
-                        <GaugeCircle value={m.currentLoad} size={22} strokeWidth={2.5} color={lc} trackColor="var(--border)" showValue={false} />
-                        <span style={{ fontSize: 10, fontFamily: 'var(--font-mono), monospace', fontWeight: 700, color: lc }}>{m.currentLoad}%</span>
-                      </div>
-                    </button>
-                  )
-                })}
+              <div className="flex-1 overflow-y-auto p-1.5">
+                {sorted.map(m => (
+                  <MemberOption key={m.id} member={m} onPick={() => handleAssign(m.id)} best={m.id === best?.memberId} current={m.id === task.assigneeId} />
+                ))}
               </div>
             </motion.div>
           </>

@@ -21,6 +21,9 @@
   --esc-tint: #fdebe8;  --esc-ink: #3f0b06;  --esc-accent: #c2331f;  --esc-pop: #ff6b57;
   --agent-tint: #e4f3ef; --agent-ink: #05241f; --agent-accent: #0b6e64; --agent-pop: #2bb3a3;
 
+  /* Chart series: the agent teal, stepped to pass the chart palette checks (chroma, lightness, 3:1 on paper). */
+  --chart-series: #0d8f80;
+
   --shadow-soft: 0 1px 2px rgb(20 19 17 / 0.04), 0 8px 24px -8px rgb(20 19 17 / 0.10);
   --shadow-lift: 0 2px 4px rgb(20 19 17 / 0.05), 0 24px 48px -16px rgb(20 19 17 / 0.18);
 }
@@ -39,6 +42,8 @@
   --ask-tint: #241708;  --ask-ink: #ffe6c7;  --ask-accent: #ffae5c;  --ask-pop: #ff9a3c;
   --esc-tint: #26100c;  --esc-ink: #ffdcd5;  --esc-accent: #ff8a76;  --esc-pop: #ff6b57;
   --agent-tint: #0a1f1c; --agent-ink: #d3f1eb; --agent-accent: #5fd3c2; --agent-pop: #2bb3a3;
+
+  --chart-series: #2bb3a3;
 
   --shadow-soft: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -8px rgb(0 0 0 / 0.5);
   --shadow-lift: 0 2px 4px rgb(0 0 0 / 0.3), 0 24px 48px -16px rgb(0 0 0 / 0.6);
