@@ -120,7 +120,8 @@ export function ThemeToggle({
     background: t.btnBg,
     color: t.btnText,
     boxShadow: `0 0 0 1.5px ${t.btnRing}`,
-    zIndex: 9999,
+    // Above its own curtain only while the theme sweeps; otherwise it stays under panels and dialogs.
+    zIndex: phase !== 'idle' ? 9999 : undefined,
     outline: 'none',
     flexShrink: 0,
     transform: `scale(${btnScale})`,

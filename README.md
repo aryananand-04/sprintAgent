@@ -16,7 +16,17 @@ Every request lands in one of three lanes:
 
 ![ACT: clear work ships without a meeting about it](docs/screenshots/decision.png)
 
-The rules are deterministic and readable (`src/logic`). AI helps with wording and edge cases, but it's optional. Without a key, the rule engine runs everything.
+The rules are deterministic and readable (`src/logic`). AI helps with wording and edge cases, but it's optional. Without a key, the rule engine runs everything. When AI is on, it can make a call more cautious, never bolder.
+
+## Inside the app
+
+![The sprint board: every ticket carries the agent's call, and Blocked and Done stand out at a glance](docs/screenshots/app-board.png)
+
+The board, Intake, Triage Queue, Escalations, Briefings, Sprint Review, Timeline, Team Report and Settings all share one design system with the website and the public receipt pages: same palette, type and components, in light and dark. Every view passes an automated WCAG AA check in both themes.
+
+Open any ticket to see why the agent decided what it did: the verdict, the score, the reasoning, and who it thinks should take it.
+
+![The triage panel on an ASK ticket: the verdict, its score, the reasoning and the suggested owner](docs/screenshots/app-triage.png)
 
 ## Where it works
 
@@ -46,6 +56,10 @@ The agent doesn't get autonomy from a settings toggle. For each kind of work (bu
 Every accepted or overridden suggestion is evidence. A licence goes up only when the evidence clears a published bar (for example, 20+ decisions with at least 80% agreement at 95% confidence) and comes down when recent decisions stop agreeing. Admins can set a ceiling; nobody can raise a licence by hand. Every decision is written to a hash-chained log you can export and verify offline (`npm run ledger:verify -- export.json`).
 
 ![Trust is earned, not toggled: the agent earns autonomy one kind of work at a time](docs/screenshots/earned-autonomy.png)
+
+In the app, each licence shows the evidence behind it and how far it is from the next level:
+
+<img src="docs/screenshots/app-licences.png" alt="The licences table: level, agreement and confidence per kind of work, with admin ceilings" width="760">
 
 The rules are an open spec: [docs/earned-autonomy-spec.md](docs/earned-autonomy-spec.md) (CC BY 4.0).
 
@@ -95,9 +109,13 @@ npm run test:db    # server code against the local database
 npm run test:e2e   # end-to-end, needs the local database
 ```
 
+The end-to-end suite includes accessibility scans (axe, WCAG AA). If you already have `npm run dev` running, point the tests at it with `E2E_BASE_URL=http://localhost:3000 npm run test:e2e`.
+
 ## Under the hood
 
 Next.js, React, TypeScript, Tailwind, Supabase (Postgres, auth, realtime), Drizzle, Inngest and Stripe, tested with Vitest, Playwright and pgTAP.
+
+One design system covers the site and the app. Colours and type live in `src/styles/brand.css`; the app's tokens are aliases of them, and its shared classes (pills, cards, headings, fields) are in `src/components/dashboard/styles.ts`. Change a colour in one place and every page follows.
 
 ```
 src/
