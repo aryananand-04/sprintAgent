@@ -4,7 +4,15 @@ Sprint admin, done by an agent that has to earn the right to act.
 
 It triages incoming work, assigns what's clear, asks one good question when a ticket is vague, and escalates anything risky to a human, with the reasoning written down every time. Nobody writes a status update. Nobody grooms "make checkout feel premium" at 4pm on a Thursday.
 
-![Your sprint, run by an agent you can audit: paste a messy request and watch the rule engine triage it](docs/screenshots/hero.png)
+## Video demo
+
+[![Watch the Sprint Agent video demo](docs/demo/overview.jpg)](docs/demo/overview.mp4)
+
+Follow a request from intake to a decision on the sprint board. The tour shows the Act, Ask, and Escalate lanes, how licences are earned, and what goes into a Sprint Receipt.
+
+[Watch the 24-second demo](docs/demo/overview.mp4). [Intake screenshot](docs/screenshots/hero.png).
+
+<sub>Music by Sascha Ende, “Happy Beats / Business Moves”, Vol. 11 (edited excerpt). [Source](https://ende.app/en) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)</sub>
 
 ## How it decides
 
@@ -16,7 +24,7 @@ Every request lands in one of three lanes:
 
 ![ACT: clear work ships without a meeting about it](docs/screenshots/decision.png)
 
-The rules are deterministic and readable (`src/logic`). AI helps with wording and edge cases, but it's optional. Without a key, the rule engine runs everything. When AI is on, it can make a call more cautious, never bolder.
+The deterministic rules in [`src/logic`](src/logic) handle triage on their own. An optional review step helps with wording and edge cases, and can only make a decision more cautious.
 
 ## Inside the app
 
@@ -67,14 +75,14 @@ The rules are an open spec: [docs/earned-autonomy-spec.md](docs/earned-autonomy-
 
 | | Free | Team | Business | Enterprise |
 |---|---|---|---|---|
-| Triage | Rules | Rules + AI, 2,000 AI calls/month | Rules + AI, 10,000/month | Custom |
+| Triage | Rules | Rules + 2,000 optional reviews/month | Rules + 10,000 optional reviews/month | Custom |
 | Connected tools | 1 | All | All | All |
 | Active contributors | Up to 5 | Billed per person | Billed per person | Contract |
 | Earned autonomy, verifiable log | ✓ | ✓ | ✓ | ✓ |
 | Ceiling | One for all work | One for all work | Per kind of work | Per kind of work |
 | Decision log export | | | ✓ | ✓ |
 
-Viewers are always free. An *active contributor* is anyone assigned work or changing a task that month. Past the AI allowance, triage carries on with the rules. Restraining the agent and verifying its log are never paid features.
+Viewers are always free. An *active contributor* is anyone assigned work or changing a task that month. When the review allowance runs out, triage continues with the rules. Restraining the agent and verifying its log are never paid features.
 
 Billing runs through Stripe: Checkout for a 14-day trial (no card), the Stripe portal for everything after. Seats follow active contributors daily and change at the next renewal. Limits come from one table, `src/logic/billing.ts`, and the server enforces them. Hiding a button in the UI is only for convenience.
 
@@ -93,7 +101,7 @@ Demo logins use the password `password123`: `admin@`, `pm@`, `dev@` and `viewer@
 
 Everything else is optional and off until you add its keys to `.env.local` (all listed with setup notes in `.env.example`, and all server-side):
 
-- `GROQ_API_KEY` for AI triage.
+- Optional triage review, configured in [`.env.example`](.env.example).
 - GitHub App, Slack app, Linear and Jira OAuth keys for the integrations.
 - `STRIPE_*` for billing. Without it, workspaces stay on Free; the demo workspace is seeded on Business.
 - `npm run jobs:dev` runs the background jobs (agent loop, deliveries, imports) through a local Inngest.
@@ -122,8 +130,8 @@ src/
   app/          routes: marketing pages, the app, API endpoints
   components/   dashboard/, marketing/, auth/, ui/
   logic/        the decision engine: pure functions, no I/O
-  services/     client calls to AI and integrations
-  server/       server-only code: the agent loop, AI, integrations, autonomy, billing
+  services/     client calls to triage review and integration services
+  server/       server-only jobs, integrations, autonomy, and billing
   store/        client state (Zustand)
   lib/          shared helpers, Supabase clients, data sync
   db/           schema (migrations live in supabase/)
